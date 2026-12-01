@@ -1,0 +1,304 @@
+import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import {
+  createFileRoute,
+  Link,
+  Outlet,
+  redirect,
+  useNavigate,
+  useRouterState,
+} from "@tanstack/react-router";
+import {
+  Bell,
+  Boxes,
+  CalendarClock,
+  ChevronDown,
+  Clock,
+  LogOut,
+  Pill as PillIcon,
+  ShoppingCart,
+  Truck,
+  Users,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarProvider,
+  SidebarTrigger,
+  useSidebar,
+} from "@/components/ui/sidebar";
+import {
+  BrandMark,
+  BrandName,
+  PageLoading,
+  RouteError,
+  RouteNotFound,
+} from "@/components/pharma/shared";
+import { supabase } from "@/integrations/supabase/client";
+import { expiryStatus, stockLevel, todayISO } from "@/lib/pharmacy";
+import { batchesQuery, meQuery, stockQuery, type Me } from "@/lib/queries";
+
+export const Route = createFileRoute("/_authenticated")({
+  // The session lives in the browser, so this whole area renders there.
+  ssr: false,
+  beforeLoad: async () => {
+    const { data } = await supabase.auth.getUser();
+    if (!data.user) throw redirect({ to: "/auth" });
+    return { user: { id: data.user.id, email: data.user.email ?? "" } };
+  },
+  loader: ({ context }) =>
+    context.queryClient.ensureQueryData(meQuery(context.user.id, context.user.email)),
+  component: AppLayout,
+  pendingComponent: PageLoading,
+  errorComponent: RouteError,
+  notFoundComponent: RouteNotFound,
+});
+
+const modules = [
+  { to: "/medicines", label: "Medicine Management", icon: PillIcon },
+  { to: "/inventory", label: "Inventory Management", icon: Boxes },
+  { to: "/sales", label: "Sales Management", icon: ShoppingCart },
+  { to: "/suppliers", label: "Suppliers & Purchases", icon: Truck },
+  { to: "/expiry", label: "Expiry Date Management", icon: CalendarClock },
+] as const;
+
+function isActive(pathname: string, to: string) {
+  if (to === "/suppliers" && pathname.startsWith("/purchases")) return true;
+  return pathname === to || pathname.startsWith(`${to}/`);
+}
+
+function pageTitle(pathname: string) {
+  if (pathname.startsWith("/staff")) return "Staff";
+  return modules.find((m) => isActive(pathname, m.to))?.label ?? "PharmaTrack";
+}
+
+function useSignOut() {
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+  return async () => {
+    await queryClient.cancelQueries();
+    queryClient.clear();
+    await supabase.auth.signOut();
+    await navigate({ to: "/auth", replace: true });
+  };
+}
+
+function AppLayout() {
+  const { user } = Route.useRouteContext();
+  const { data: me } = useSuspenseQuery(meQuery(user.id, user.email));
+
+  if (me.role === null) return <AwaitingAccess me={me} />;
+
+  return (
+    <SidebarProvider>
+      <div className="flex min-h-screen w-full">
+        <AppSidebar />
+        <div className="flex min-w-0 flex-1 flex-col">
+          <TopBar me={me} />
+          <main className="flex-1 bg-surface p-4 sm:p-6">
+            <div className="mx-auto w-full max-w-7xl">
+              <Outlet />
+            </div>
+          </main>
+        </div>
+      </div>
+    </SidebarProvider>
+  );
+}
+
+function AppSidebar() {
+  const { state, setOpenMobile, isMobile } = useSidebar();
+  const collapsed = state === "collapsed" && !isMobile;
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+
+  return (
+    <Sidebar collapsible="icon">
+      <SidebarHeader className="border-b">
+        <Link
+          to="/medicines"
+          onClick={() => setOpenMobile(false)}
+          className="flex h-10 items-center gap-2 overflow-hidden px-1"
+        >
+          <BrandMark className={collapsed ? "size-8" : "size-9"} />
+          {collapsed ? null : <BrandName />}
+        </Link>
+      </SidebarHeader>
+      <SidebarContent>
+        <SidebarGroup>
+          <SidebarGroupLabel>Modules</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {modules.map((item) => (
+                <SidebarMenuItem key={item.to}>
+                  <SidebarMenuButton
+                    asChild
+                    tooltip={item.label}
+                    isActive={isActive(pathname, item.to)}
+                    className="h-10 font-medium data-[active=true]:font-bold data-[active=true]:text-teal-strong"
+                  >
+                    <Link to={item.to} onClick={() => setOpenMobile(false)}>
+                      <item.icon />
+                      <span>{item.label}</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+      </SidebarContent>
+    </Sidebar>
+  );
+}
+
+function TopBar({ me }: { me: Me }) {
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const signOut = useSignOut();
+  const initials = me.name.slice(0, 2).toUpperCase();
+
+  return (
+    <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b bg-card px-3 sm:px-4">
+      <SidebarTrigger aria-label="Toggle menu" />
+      <BrandMark className="size-8 shrink-0 md:hidden" />
+      <h1 className="min-w-0 flex-1 truncate text-base font-bold tracking-tight sm:text-lg">
+        {pageTitle(pathname)}
+      </h1>
+      <Notifications />
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="ghost" className="h-10 gap-2 px-1.5" aria-label="Account menu">
+            <span className="flex size-8 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
+              {initials}
+            </span>
+            <span className="hidden text-left leading-tight sm:block">
+              <span className="block max-w-32 truncate text-sm font-semibold">{me.name}</span>
+              <span className="block text-xs text-muted-foreground capitalize">{me.role}</span>
+            </span>
+            <ChevronDown className="hidden text-muted-foreground sm:block" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-56">
+          <DropdownMenuLabel>
+            <span className="block truncate">{me.name}</span>
+            <span className="block truncate text-xs font-normal text-muted-foreground">
+              {me.email}
+            </span>
+            <span className="mt-1 block text-xs font-semibold text-teal-strong capitalize">
+              {me.role}
+            </span>
+          </DropdownMenuLabel>
+          <DropdownMenuSeparator />
+          {me.role === "manager" ? (
+            <DropdownMenuItem asChild>
+              <Link to="/staff">
+                <Users />
+                Staff
+              </Link>
+            </DropdownMenuItem>
+          ) : null}
+          <DropdownMenuItem onSelect={() => void signOut()}>
+            <LogOut />
+            Log out
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </header>
+  );
+}
+
+function Notifications() {
+  const stock = useQuery(stockQuery).data ?? [];
+  const batches = useQuery(batchesQuery).data ?? [];
+  const today = todayISO();
+  const live = batches.filter((b) => b.quantity > 0);
+  const out = stock.filter((m) => stockLevel(m.sellable_quantity, m.min_stock) === "out").length;
+  const low = stock.filter((m) => stockLevel(m.sellable_quantity, m.min_stock) === "low").length;
+  const expired = live.filter((b) => expiryStatus(b.expiry_date, today) === "expired").length;
+  const expiring = live.filter((b) => expiryStatus(b.expiry_date, today) === "expiring").length;
+  const total = out + low + expired + expiring;
+  const row = "flex items-center justify-between gap-3 rounded-md px-3 py-2 text-sm hover:bg-muted";
+  const count = "font-bold tabular-nums";
+
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <Button variant="ghost" size="icon" className="relative" aria-label="Notifications">
+          <Bell />
+          {total > 0 ? (
+            <span className="absolute -top-0.5 -right-0.5 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold text-destructive-foreground">
+              {total}
+            </span>
+          ) : null}
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent align="end" className="w-72 p-2">
+        <p className="px-3 py-2 text-sm font-bold">Notifications</p>
+        {total === 0 ? (
+          <p className="px-3 pb-3 text-sm text-muted-foreground">Everything looks good.</p>
+        ) : (
+          <div>
+            {expired > 0 ? (
+              <Link to="/expiry" search={{ status: "expired" }} className={row}>
+                Expired batches <span className={`${count} text-destructive`}>{expired}</span>
+              </Link>
+            ) : null}
+            {expiring > 0 ? (
+              <Link to="/expiry" search={{ status: "expiring" }} className={row}>
+                Expiring within 90 days{" "}
+                <span className={`${count} text-warning-foreground`}>{expiring}</span>
+              </Link>
+            ) : null}
+            {out > 0 ? (
+              <Link to="/inventory" search={{ status: "out" }} className={row}>
+                Out of stock <span className={`${count} text-destructive`}>{out}</span>
+              </Link>
+            ) : null}
+            {low > 0 ? (
+              <Link to="/inventory" search={{ status: "low" }} className={row}>
+                Low stock <span className={`${count} text-warning-foreground`}>{low}</span>
+              </Link>
+            ) : null}
+          </div>
+        )}
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+function AwaitingAccess({ me }: { me: Me }) {
+  const signOut = useSignOut();
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-surface px-4">
+      <div className="w-full max-w-md rounded-2xl border bg-card p-8 text-center shadow-card">
+        <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-accent">
+          <Clock className="size-6 text-teal-strong" />
+        </div>
+        <h1 className="mt-4 text-xl font-bold tracking-tight">Waiting for approval</h1>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Your account ({me.email}) is created. A pharmacy manager needs to give you access before
+          you can use PharmaTrack.
+        </p>
+        <Button variant="outline" className="mt-6" onClick={() => void signOut()}>
+          <LogOut />
+          Log out
+        </Button>
+      </div>
+    </div>
+  );
+}

@@ -70,42 +70,63 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  --color-surface: var(--surface);
+  --color-teal: var(--teal);
+  --color-teal-strong: var(--teal-strong);
+  --color-teal-foreground: var(--teal-foreground);
+  --color-info: var(--info);
+  --color-cyan: var(--cyan);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --shadow-card: var(--shadow-card);
+  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
 }
 
 :root {
-  --radius: 0.625rem;
+  --radius: 0.75rem;
   --background: oklch(1 0 0);
-  --foreground: oklch(0.129 0.042 264.695);
+  --foreground: oklch(0.292 0.068 260.4);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.129 0.042 264.695);
+  --card-foreground: oklch(0.292 0.068 260.4);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.129 0.042 264.695);
-  --primary: oklch(0.208 0.042 265.755);
-  --primary-foreground: oklch(0.984 0.003 247.858);
-  --secondary: oklch(0.968 0.007 247.896);
-  --secondary-foreground: oklch(0.208 0.042 265.755);
-  --muted: oklch(0.968 0.007 247.896);
-  --muted-foreground: oklch(0.554 0.046 257.417);
-  --accent: oklch(0.968 0.007 247.896);
-  --accent-foreground: oklch(0.208 0.042 265.755);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(0.929 0.013 255.508);
-  --input: oklch(0.929 0.013 255.508);
-  --ring: oklch(0.704 0.04 256.788);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.984 0.003 247.858);
-  --sidebar-foreground: oklch(0.129 0.042 264.695);
-  --sidebar-primary: oklch(0.208 0.042 265.755);
-  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-accent: oklch(0.968 0.007 247.896);
-  --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
-  --sidebar-border: oklch(0.929 0.013 255.508);
-  --sidebar-ring: oklch(0.704 0.04 256.788);
+  --popover-foreground: oklch(0.292 0.068 260.4);
+  --primary: oklch(0.239 0.058 256.7);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.977 0.005 228.8);
+  --secondary-foreground: oklch(0.239 0.058 256.7);
+  --muted: oklch(0.977 0.005 228.8);
+  --muted-foreground: oklch(0.5 0.041 257.4);
+  --accent: oklch(0.955 0.03 180);
+  --accent-foreground: oklch(0.239 0.058 256.7);
+  --destructive: oklch(0.577 0.215 27.3);
+  --destructive-foreground: oklch(1 0 0);
+  --border: oklch(0.933 0.012 239.9);
+  --input: oklch(0.9 0.015 239.9);
+  --ring: oklch(0.72 0.132 178.9);
+  --surface: oklch(0.977 0.005 228.8);
+  --teal: oklch(0.72 0.132 178.9);
+  --teal-strong: oklch(0.48 0.09 179.5);
+  --teal-foreground: oklch(0.239 0.058 256.7);
+  --info: oklch(0.563 0.151 248.5);
+  --cyan: oklch(0.801 0.134 190.6);
+  --success: oklch(0.52 0.15 149.2);
+  --warning: oklch(0.769 0.165 70.1);
+  --warning-foreground: oklch(0.45 0.11 60);
+  --shadow-card: 0 1px 2px oklch(0.239 0.058 256.7 / 0.04), 0 4px 16px -8px oklch(0.239 0.058 256.7 / 0.1);
+  --chart-1: oklch(0.72 0.132 178.9);
+  --chart-2: oklch(0.563 0.151 248.5);
+  --chart-3: oklch(0.239 0.058 256.7);
+  --chart-4: oklch(0.769 0.165 70.1);
+  --chart-5: oklch(0.801 0.134 190.6);
+  --sidebar: oklch(1 0 0);
+  --sidebar-foreground: oklch(0.292 0.068 260.4);
+  --sidebar-primary: oklch(0.239 0.058 256.7);
+  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-accent: oklch(0.955 0.03 180);
+  --sidebar-accent-foreground: oklch(0.239 0.058 256.7);
+  --sidebar-border: oklch(0.933 0.012 239.9);
+  --sidebar-ring: oklch(0.72 0.132 178.9);
 }
 
 .dark {
@@ -152,5 +173,29 @@
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
+  }
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+/* Printing a receipt: only the element marked .print-area is printed. */
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+  .print-area,
+  .print-area * {
+    visibility: visible !important;
+  }
+  .print-area {
+    position: fixed;
+    inset: 0 auto auto 0;
+    width: 100%;
+    padding: 16px;
   }
 }

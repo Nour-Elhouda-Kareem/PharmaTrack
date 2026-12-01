@@ -1,0 +1,100 @@
+import { describe, expect, it } from "vitest";
+import {
+  allocateFefo,
+  cartTotals,
+  expiryStatus,
+  medicineSchema,
+  stockLevel,
+} from "@/lib/pharmacy";
+
+const today = "2026-12-01";
+const batch = (id: string, quantity: number, expiry_date: string) => ({
+  id,
+  batch_number: id,
+  quantity,
+  expiry_date,
+});
+
+describe("expiry status", () => {
+  it("is expired once the expiry date has passed", () => {
+    expect(expiryStatus("2026-11-30", today)).toBe("expired");
+  });
+  it("is expiring soon within 90 days", () => {
+    expect(expiryStatus("2026-12-01", today)).toBe("expiring");
+    expect(expiryStatus("2027-03-01", today)).toBe("expiring"); // exactly 90 days
+  });
+  it("is valid beyond 90 days", () => {
+    expect(expiryStatus("2027-03-02", today)).toBe("valid");
+  });
+});
+
+describe("first expired, first out", () => {
+  const batches = [
+    batch("late", 10, "2028-01-01"),
+    batch("expired", 50, "2026-11-01"),
+    batch("early", 4, "2027-01-15"),
+  ];
+  it("sells the earliest-expiring batch first and spills into the next", () => {
+    const { allocations, shortfall } = allocateFefo(batches, 6, today);
+    expect(allocations.map((a) => [a.batch.id, a.quantity])).toEqual([
+      ["early", 4],
+      ["late", 2],
+    ]);
+    expect(shortfall).toBe(0);
+  });
+  it("never sells an expired batch or more than is in stock", () => {
+    const { allocations, shortfall } = allocateFefo(batches, 20, today);
+    expect(allocations.some((a) => a.batch.id === "expired")).toBe(false);
+    expect(allocations.reduce((sum, a) => sum + a.quantity, 0)).toBe(14);
+    expect(shortfall).toBe(6);
+  });
+});
+
+describe("cart totals", () => {
+  const lines = [
+    { unitPrice: 3.5, quantity: 2 },
+    { unitPrice: 8.9, quantity: 1 },
+  ];
+  it("adds up the subtotal and takes off the discount", () => {
+    expect(cartTotals(lines, 1.9)).toEqual({ subtotal: 15.9, discount: 1.9, total: 14 });
+  });
+  it("never lets the discount exceed the subtotal or go negative", () => {
+    expect(cartTotals(lines, 100).total).toBe(0);
+    expect(cartTotals(lines, -5).total).toBe(15.9);
+  });
+});
+
+describe("low stock", () => {
+  it("uses each medicine's own minimum stock level", () => {
+    expect(stockLevel(0, 10)).toBe("out");
+    expect(stockLevel(10, 10)).toBe("low");
+    expect(stockLevel(11, 10)).toBe("ok");
+  });
+});
+
+describe("medicine validation", () => {
+  const valid = {
+    name: "Panadol",
+    generic_name: "",
+    barcode: "",
+    category: "General",
+    manufacturer: "",
+    description: "",
+    selling_price: "3.5",
+    purchase_price: "0",
+    min_stock: "5",
+    unit: "Box",
+  };
+  it("accepts a complete medicine", () => {
+    expect(medicineSchema.safeParse(valid).success).toBe(true);
+  });
+  it("requires a name", () => {
+    expect(medicineSchema.safeParse({ ...valid, name: "  " }).success).toBe(false);
+  });
+  it("requires a selling price above zero", () => {
+    expect(medicineSchema.safeParse({ ...valid, selling_price: "0" }).success).toBe(false);
+  });
+  it("rejects a negative purchase price", () => {
+    expect(medicineSchema.safeParse({ ...valid, purchase_price: "-1" }).success).toBe(false);
+  });
+});
