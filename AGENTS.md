@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Stock, sales and purchase writes go only through the Postgres functions `complete_sale`, `create_purchase`, `receive_purchase`, `adjust_stock`; tables are read-only to the browser. Why: keeps FEFO, no-negative-stock and movement logging atomic.
+- Pure rules (expiry status, FEFO preview, totals, validation) live in `src/lib/pharmacy.ts` with tests in `src/test/pharmacy.test.ts`; reads live in `src/lib/queries.ts` under the `["pharma", …]` key prefix. Why: one invalidation refreshes everything.
+- Signed-in screens live under `src/routes/_authenticated/`; list filters and search text stay in URL search params.
+- Roles (`manager`, `pharmacist`) are in `user_roles`; first sign-up becomes manager, others need a role from the Staff page.
