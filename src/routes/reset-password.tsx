@@ -6,10 +6,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { BrandMark, BrandName, Field } from "@/components/pharma/shared";
 import { supabase } from "@/integrations/supabase/client";
+import { translateError } from "@/lib/arabic";
 import { pageHead } from "@/lib/search";
 
 export const Route = createFileRoute("/reset-password")({
-  head: () => pageHead("Choose a new password", "Set a new password for your PharmaTrack account."),
+  head: () => pageHead("اختيار كلمة مرور جديدة", "عيّن كلمة مرور جديدة لحسابك في PharmaTrack."),
   component: ResetPasswordPage,
 });
 
@@ -30,17 +31,17 @@ function ResetPasswordPage() {
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (password.length < 8) {
-      setError("Use at least 8 characters");
+      setError("استخدم 8 أحرف على الأقل");
       return;
     }
     setBusy(true);
     const { error: updateError } = await supabase.auth.updateUser({ password });
     setBusy(false);
     if (updateError) {
-      setError(updateError.message);
+      setError(translateError(updateError.message));
       return;
     }
-    toast.success("Password updated");
+    toast.success("تم تحديث كلمة المرور");
     await navigate({ to: "/medicines", replace: true });
   }
 
@@ -51,17 +52,17 @@ function ResetPasswordPage() {
           <BrandMark />
           <BrandName />
         </div>
-        <h1 className="mt-6 text-center text-xl font-bold tracking-tight">Choose a new password</h1>
+        <h1 className="mt-6 text-center text-xl font-bold tracking-tight">اختيار كلمة مرور جديدة</h1>
         {ready === false ? (
           <div className="mt-6 space-y-4 text-center text-sm text-muted-foreground">
-            <p>This reset link is no longer valid. Request a new one from the sign-in page.</p>
+            <p>هذا الرابط لم يعد صالحًا. اطلب رابطًا جديدًا من صفحة تسجيل الدخول.</p>
             <Button asChild variant="outline">
-              <Link to="/auth">Back to sign in</Link>
+              <Link to="/auth">العودة إلى تسجيل الدخول</Link>
             </Button>
           </div>
         ) : (
           <form onSubmit={submit} noValidate className="mt-6 space-y-4">
-            <Field label="New password" htmlFor="new-password" error={error ?? undefined}>
+            <Field label="كلمة المرور الجديدة" htmlFor="new-password" error={error ?? undefined}>
               <Input
                 id="new-password"
                 type="password"
@@ -72,7 +73,7 @@ function ResetPasswordPage() {
             </Field>
             <Button type="submit" className="w-full" disabled={busy || ready === null}>
               {busy ? <Loader2 className="animate-spin" /> : null}
-              Save password
+              حفظ كلمة المرور
             </Button>
           </form>
         )}

@@ -44,21 +44,21 @@ export const Route = createFileRoute("/_authenticated/expiry")({
   }),
   loader: ({ context }) => context.queryClient.ensureQueryData(batchesQuery),
   head: () =>
-    pageHead("Expiry dates", "See expired batches and batches that expire within 90 days."),
+    pageHead("تواريخ الصلاحية", "اعرض التشغيلات المنتهية والتي تنتهي صلاحيتها خلال 90 يومًا."),
   component: ExpiryPage,
   errorComponent: RouteError,
   notFoundComponent: RouteNotFound,
 });
 
 const summaries: { status: ExpiryStatus; label: string; hint: string; color: string }[] = [
-  { status: "expired", label: "Expired", hint: "Can't be sold", color: "text-destructive" },
+  { status: "expired", label: "منتهي الصلاحية", hint: "لا يمكن بيعه", color: "text-destructive" },
   {
     status: "expiring",
-    label: "Expiring soon",
-    hint: `Within ${EXPIRING_SOON_DAYS} days`,
+    label: "ينتهي قريبًا",
+    hint: `خلال ${EXPIRING_SOON_DAYS} يومًا`,
     color: "text-warning-foreground",
   },
-  { status: "valid", label: "Valid", hint: `More than ${EXPIRING_SOON_DAYS} days`, color: "text-success" },
+  { status: "valid", label: "صالح", hint: `أكثر من ${EXPIRING_SOON_DAYS} يومًا`, color: "text-success" },
 ];
 
 function ExpiryPage() {
@@ -83,8 +83,8 @@ function ExpiryPage() {
   return (
     <>
       <PageIntro
-        title="Expiry dates"
-        description="Every batch has its own quantity and expiry date."
+        title="تواريخ الصلاحية"
+        description="لكل تشغيلة كميتها وتاريخ صلاحيتها."
       />
       <div className="mb-4 grid grid-cols-3 gap-3">
         {summaries.map((s) => {
@@ -97,7 +97,7 @@ function ExpiryPage() {
               aria-pressed={active}
               onClick={() => void setSearch({ status: active ? undefined : s.status })}
               className={cn(
-                "rounded-xl border bg-card p-3 text-left shadow-card transition-colors sm:p-4",
+                "rounded-xl border bg-card p-3 text-start shadow-card transition-colors sm:p-4",
                 active ? "border-teal ring-1 ring-teal" : "hover:border-teal/50",
               )}
             >
@@ -113,8 +113,8 @@ function ExpiryPage() {
       <Panel>
         <Toolbar>
           <SearchInput
-            label="Search batches"
-            placeholder="Search by medicine or batch number"
+            label="البحث في التشغيلات"
+            placeholder="ابحث باسم الدواء أو رقم التشغيلة"
             value={q}
             onChange={(value) => void setSearch({ q: value || undefined })}
           />
@@ -122,31 +122,31 @@ function ExpiryPage() {
             value={status}
             onValueChange={(value) => void setSearch({ status: value === "all" ? undefined : value })}
           >
-            <SelectTrigger className="sm:w-48" aria-label="Filter by expiry status">
+            <SelectTrigger className="sm:w-48" aria-label="تصفية حسب حالة الصلاحية">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All statuses</SelectItem>
-              <SelectItem value="expired">Expired</SelectItem>
-              <SelectItem value="expiring">Expiring soon</SelectItem>
-              <SelectItem value="valid">Valid</SelectItem>
+              <SelectItem value="all">كل الحالات</SelectItem>
+              <SelectItem value="expired">منتهي الصلاحية</SelectItem>
+              <SelectItem value="expiring">ينتهي قريبًا</SelectItem>
+              <SelectItem value="valid">صالح</SelectItem>
             </SelectContent>
           </Select>
         </Toolbar>
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Medicine</TableHead>
-              <TableHead>Batch</TableHead>
-              <TableHead className="text-right">Quantity</TableHead>
-              <TableHead>Expiry date</TableHead>
-              <TableHead>Time left</TableHead>
-              <TableHead>Status</TableHead>
+              <TableHead>الدواء</TableHead>
+              <TableHead>التشغيلة</TableHead>
+              <TableHead className="text-end">الكمية</TableHead>
+              <TableHead>تاريخ الانتهاء</TableHead>
+              <TableHead>المدة المتبقية</TableHead>
+              <TableHead>الحالة</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {rows.length === 0 ? (
-              <EmptyRow colSpan={6}>No batches match your filters.</EmptyRow>
+              <EmptyRow colSpan={6}>لا توجد تشغيلات تطابق التصفية.</EmptyRow>
             ) : (
               rows.map((b) => (
                 <TableRow key={b.id}>
@@ -155,7 +155,7 @@ function ExpiryPage() {
                     <span className="block text-xs text-muted-foreground">{b.medicines?.code}</span>
                   </TableCell>
                   <TableCell className="font-mono text-xs">{b.batch_number}</TableCell>
-                  <TableCell className="text-right font-semibold tabular-nums">
+                  <TableCell className="text-end font-semibold tabular-nums">
                     {b.quantity}
                   </TableCell>
                   <TableCell className="whitespace-nowrap">{formatDate(b.expiry_date)}</TableCell>

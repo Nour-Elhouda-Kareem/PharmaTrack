@@ -1,11 +1,13 @@
 import type { ReactNode } from "react";
 import { Link, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
 import { format, parseISO } from "date-fns";
+import { ar } from "date-fns/locale";
 import { Loader2, Search } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { daysText } from "@/lib/arabic";
 import { cn } from "@/lib/utils";
 import {
   daysUntil,
@@ -22,7 +24,7 @@ export function BrandMark({ className }: { className?: string }) {
 
 export function BrandName({ className }: { className?: string }) {
   return (
-    <span className={cn("text-lg font-extrabold tracking-tight", className)}>
+    <span dir="ltr" className={cn("text-lg font-extrabold tracking-tight", className)}>
       <span className="text-primary">Pharma</span>
       <span className="text-teal-strong">Track</span>
     </span>
@@ -32,8 +34,8 @@ export function BrandName({ className }: { className?: string }) {
 export function PageLoading() {
   return (
     <div className="flex min-h-[50vh] items-center justify-center text-muted-foreground">
-      <Loader2 className="mr-2 size-5 animate-spin" />
-      Loading…
+      <Loader2 className="me-2 size-5 animate-spin" />
+      جارٍ التحميل…
     </div>
   );
 }
@@ -42,7 +44,7 @@ export function RouteError({ error, reset }: ErrorComponentProps) {
   const router = useRouter();
   return (
     <div className="mx-auto max-w-md py-16 text-center">
-      <h2 className="text-lg font-bold">This page didn't load</h2>
+      <h2 className="text-lg font-bold">تعذّر تحميل الصفحة</h2>
       <p className="mt-2 text-sm text-muted-foreground">{errorMessage(error)}</p>
       <Button
         className="mt-5"
@@ -51,7 +53,7 @@ export function RouteError({ error, reset }: ErrorComponentProps) {
           reset();
         }}
       >
-        Try again
+        حاول مجددًا
       </Button>
     </div>
   );
@@ -60,9 +62,9 @@ export function RouteError({ error, reset }: ErrorComponentProps) {
 export function RouteNotFound() {
   return (
     <div className="mx-auto max-w-md py-16 text-center">
-      <h2 className="text-lg font-bold">Page not found</h2>
+      <h2 className="text-lg font-bold">الصفحة غير موجودة</h2>
       <Button asChild className="mt-5">
-        <Link to="/medicines">Back to medicines</Link>
+        <Link to="/medicines">العودة إلى الأدوية</Link>
       </Button>
     </div>
   );
@@ -113,14 +115,14 @@ export function SearchInput({
 }) {
   return (
     <div className="relative min-w-0 flex-1">
-      <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+      <Search className="pointer-events-none absolute top-1/2 start-3 size-4 -translate-y-1/2 text-muted-foreground" />
       <Input
         type="search"
         aria-label={label}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="pl-9"
+        className="ps-9"
       />
     </div>
   );
@@ -175,9 +177,9 @@ export function Pill({ kind, children }: { kind: keyof typeof tone; children: Re
 }
 
 const expiryLabel: Record<ExpiryStatus, string> = {
-  expired: "Expired",
-  expiring: "Expiring soon",
-  valid: "Valid",
+  expired: "منتهي الصلاحية",
+  expiring: "ينتهي قريبًا",
+  valid: "صالح",
 };
 
 export function ExpiryPill({ expiry, today }: { expiry: string; today: string }) {
@@ -191,24 +193,24 @@ export function ExpiryPill({ expiry, today }: { expiry: string; today: string })
 
 export function daysLeftText(expiry: string, today: string): string {
   const days = daysUntil(expiry, today);
-  if (days < 0) return `${Math.abs(days)} day${days === -1 ? "" : "s"} ago`;
-  if (days === 0) return "Today";
-  return `${days} day${days === 1 ? "" : "s"} left`;
+  if (days < 0) return `منذ ${daysText(Math.abs(days))}`;
+  if (days === 0) return "اليوم";
+  return `باقي ${daysText(days)}`;
 }
 
 export function StockPill({ sellable, min }: { sellable: number; min: number }) {
   const level = stockLevel(sellable, min);
-  if (level === "out") return <Pill kind="danger">Out of stock</Pill>;
-  if (level === "low") return <Pill kind="warning">Low stock</Pill>;
-  return <Pill kind="success">In stock</Pill>;
+  if (level === "out") return <Pill kind="danger">غير متوفر</Pill>;
+  if (level === "low") return <Pill kind="warning">مخزون منخفض</Pill>;
+  return <Pill kind="success">متوفر</Pill>;
 }
 
 export function formatDate(date: string): string {
-  return format(parseISO(date), "dd MMM yyyy");
+  return format(parseISO(date), "d MMMM yyyy", { locale: ar });
 }
 
 export function formatDateTime(date: string): string {
-  return format(new Date(date), "dd MMM yyyy, HH:mm");
+  return format(new Date(date), "d MMMM yyyy، HH:mm", { locale: ar });
 }
 
 const subNavLink =

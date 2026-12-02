@@ -51,6 +51,7 @@ import {
   Toolbar,
 } from "@/components/pharma/shared";
 import { supabase } from "@/integrations/supabase/client";
+import { categoryLabel, unitLabel } from "@/lib/arabic";
 import {
   CATEGORIES,
   UNITS,
@@ -73,7 +74,7 @@ export const Route = createFileRoute("/_authenticated/medicines")({
     category: searchString(s, "category"),
   }),
   loader: ({ context }) => context.queryClient.ensureQueryData(stockQuery),
-  head: () => pageHead("Medicines", "Add, edit and search the medicines your pharmacy sells."),
+  head: () => pageHead("الأدوية", "أضف الأدوية التي تبيعها صيدليتك وعدّلها وابحث فيها."),
   component: MedicinesPage,
   errorComponent: RouteError,
   notFoundComponent: RouteNotFound,
@@ -110,14 +111,14 @@ function MedicinesPage() {
       if (error) {
         throw new Error(
           error.code === "23503"
-            ? `${medicine.name} has stock, sales or purchase records, so it can't be deleted.`
+            ? `لا يمكن حذف ${medicine.name} لوجود مخزون أو مبيعات أو مشتريات مسجلة له.`
             : error.message,
         );
       }
     },
     onSuccess: async (_data, medicine) => {
       await refreshPharmacy(queryClient);
-      toast.success(`${medicine.name} deleted`);
+      toast.success(`تم حذف ${medicine.name}`);
       setDeleting(null);
     },
     onError: (error) => {
@@ -129,20 +130,20 @@ function MedicinesPage() {
   return (
     <>
       <PageIntro
-        title="Medicines"
-        description={`${medicines.length} medicines in your catalogue.`}
+        title="الأدوية"
+        description={`عدد الأدوية في القائمة: ${medicines.length}`}
         actions={
           <Button onClick={() => setEditing("new")}>
             <Plus />
-            Add medicine
+            إضافة دواء
           </Button>
         }
       />
       <Panel>
         <Toolbar>
           <SearchInput
-            label="Search medicines"
-            placeholder="Search by name or barcode"
+            label="البحث في الأدوية"
+            placeholder="ابحث بالاسم أو الباركود"
             value={q}
             onChange={(value) => void setSearch({ q: value || undefined })}
           />
@@ -152,14 +153,14 @@ function MedicinesPage() {
               void setSearch({ category: value === "all" ? undefined : value })
             }
           >
-            <SelectTrigger className="sm:w-52" aria-label="Filter by category">
+            <SelectTrigger className="sm:w-52" aria-label="تصفية حسب التصنيف">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All categories</SelectItem>
+              <SelectItem value="all">كل التصنيفات</SelectItem>
               {categories.map((c) => (
                 <SelectItem key={c} value={c}>
-                  {c}
+                  {categoryLabel(c)}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -168,21 +169,21 @@ function MedicinesPage() {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>ID</TableHead>
-              <TableHead>Medicine</TableHead>
-              <TableHead>Barcode</TableHead>
-              <TableHead>Category</TableHead>
-              <TableHead>Manufacturer</TableHead>
-              <TableHead className="text-right">Selling</TableHead>
-              <TableHead className="text-right">Purchase</TableHead>
-              <TableHead className="text-right">Min. stock</TableHead>
-              <TableHead>Unit</TableHead>
-              <TableHead className="text-right">Actions</TableHead>
+              <TableHead>الرمز</TableHead>
+              <TableHead>الدواء</TableHead>
+              <TableHead>الباركود</TableHead>
+              <TableHead>التصنيف</TableHead>
+              <TableHead>الشركة المصنعة</TableHead>
+              <TableHead className="text-end">سعر البيع</TableHead>
+              <TableHead className="text-end">سعر الشراء</TableHead>
+              <TableHead className="text-end">الحد الأدنى</TableHead>
+              <TableHead>الوحدة</TableHead>
+              <TableHead className="text-end">الإجراءات</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {rows.length === 0 ? (
-              <EmptyRow colSpan={10}>No medicines match your search.</EmptyRow>
+              <EmptyRow colSpan={10}>لا توجد أدوية تطابق بحثك.</EmptyRow>
             ) : (
               rows.map((m) => (
                 <TableRow key={m.id}>
@@ -193,23 +194,23 @@ function MedicinesPage() {
                   </TableCell>
                   <TableCell className="font-mono text-xs">{m.barcode ?? "—"}</TableCell>
                   <TableCell>
-                    <Pill kind="info">{m.category}</Pill>
+                    <Pill kind="info">{categoryLabel(m.category)}</Pill>
                   </TableCell>
                   <TableCell className="whitespace-nowrap">{m.manufacturer || "—"}</TableCell>
-                  <TableCell className="text-right font-semibold tabular-nums">
+                  <TableCell className="text-end font-semibold tabular-nums">
                     {formatMoney(m.selling_price)}
                   </TableCell>
-                  <TableCell className="text-right tabular-nums">
+                  <TableCell className="text-end tabular-nums">
                     {formatMoney(m.purchase_price)}
                   </TableCell>
-                  <TableCell className="text-right tabular-nums">{m.min_stock}</TableCell>
-                  <TableCell>{m.unit}</TableCell>
+                  <TableCell className="text-end tabular-nums">{m.min_stock}</TableCell>
+                  <TableCell>{unitLabel(m.unit)}</TableCell>
                   <TableCell>
                     <div className="flex justify-end gap-1">
                       <Button
                         variant="ghost"
                         size="icon"
-                        aria-label={`Edit ${m.name}`}
+                        aria-label={`تعديل ${m.name}`}
                         onClick={() => setEditing(m)}
                       >
                         <Pencil />
@@ -218,7 +219,7 @@ function MedicinesPage() {
                         variant="ghost"
                         size="icon"
                         className="text-destructive hover:text-destructive"
-                        aria-label={`Delete ${m.name}`}
+                        aria-label={`حذف ${m.name}`}
                         onClick={() => setDeleting(m)}
                       >
                         <Trash2 />
@@ -245,13 +246,13 @@ function MedicinesPage() {
       <AlertDialog open={deleting !== null} onOpenChange={(open) => !open && setDeleting(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete {deleting?.name}?</AlertDialogTitle>
+            <AlertDialogTitle>حذف {deleting?.name}؟</AlertDialogTitle>
             <AlertDialogDescription>
-              This removes the medicine from your catalogue. It can't be undone.
+              سيُحذف الدواء من القائمة، ولا يمكن التراجع عن ذلك.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>إلغاء</AlertDialogCancel>
             <AlertDialogAction
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
               disabled={remove.isPending}
@@ -260,7 +261,7 @@ function MedicinesPage() {
                 if (deleting) remove.mutate(deleting);
               }}
             >
-              Delete medicine
+              حذف الدواء
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -304,13 +305,13 @@ function MedicineDialog({
         : await supabase.from("medicines").insert(payload);
       if (error) {
         throw new Error(
-          error.code === "23505" ? "Another medicine already uses this barcode." : error.message,
+          error.code === "23505" ? "هذا الباركود مستخدم لدواء آخر." : error.message,
         );
       }
     },
     onSuccess: async () => {
       await refreshPharmacy(queryClient);
-      toast.success(medicine ? "Medicine updated" : "Medicine added");
+      toast.success(medicine ? "تم تحديث الدواء" : "تمت إضافة الدواء");
       onClose();
     },
     onError: (error) => toast.error(errorMessage(error)),
@@ -325,7 +326,7 @@ function MedicineDialog({
     }
     const barcode = parsed.data.barcode;
     if (barcode !== "" && existing.some((m) => m.barcode === barcode && m.id !== medicine?.id)) {
-      setErrors({ barcode: "Another medicine already uses this barcode." });
+      setErrors({ barcode: "هذا الباركود مستخدم لدواء آخر." });
       return;
     }
     setErrors({});
@@ -336,23 +337,23 @@ function MedicineDialog({
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{medicine ? `Edit ${medicine.name}` : "Add medicine"}</DialogTitle>
+          <DialogTitle>{medicine ? `تعديل ${medicine.name}` : "إضافة دواء"}</DialogTitle>
           <DialogDescription>
-            {medicine ? `Medicine ID ${medicine.code}` : "A medicine ID is created automatically."}
+            {medicine ? `رمز الدواء ${medicine.code}` : "يُنشأ رمز الدواء تلقائيًا."}
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={submit} noValidate className="grid gap-4 sm:grid-cols-2">
-          <Field label="Medicine name" htmlFor="m-name" error={errors["name"]}>
+          <Field label="اسم الدواء" htmlFor="m-name" error={errors["name"]}>
             <Input id="m-name" value={form.name} onChange={(e) => set("name")(e.target.value)} />
           </Field>
-          <Field label="Generic name" htmlFor="m-generic" error={errors["generic_name"]}>
+          <Field label="الاسم العلمي" htmlFor="m-generic" error={errors["generic_name"]}>
             <Input
               id="m-generic"
               value={form.generic_name}
               onChange={(e) => set("generic_name")(e.target.value)}
             />
           </Field>
-          <Field label="Barcode" htmlFor="m-barcode" error={errors["barcode"]}>
+          <Field label="الباركود" htmlFor="m-barcode" error={errors["barcode"]}>
             <Input
               id="m-barcode"
               inputMode="numeric"
@@ -360,14 +361,14 @@ function MedicineDialog({
               onChange={(e) => set("barcode")(e.target.value)}
             />
           </Field>
-          <Field label="Manufacturer" htmlFor="m-manufacturer" error={errors["manufacturer"]}>
+          <Field label="الشركة المصنعة" htmlFor="m-manufacturer" error={errors["manufacturer"]}>
             <Input
               id="m-manufacturer"
               value={form.manufacturer}
               onChange={(e) => set("manufacturer")(e.target.value)}
             />
           </Field>
-          <Field label="Category" htmlFor="m-category" error={errors["category"]}>
+          <Field label="التصنيف" htmlFor="m-category" error={errors["category"]}>
             <Select value={form.category} onValueChange={set("category")}>
               <SelectTrigger id="m-category">
                 <SelectValue />
@@ -375,13 +376,13 @@ function MedicineDialog({
               <SelectContent>
                 {categories.map((c) => (
                   <SelectItem key={c} value={c}>
-                    {c}
+                    {categoryLabel(c)}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
           </Field>
-          <Field label="Unit of measurement" htmlFor="m-unit" error={errors["unit"]}>
+          <Field label="وحدة القياس" htmlFor="m-unit" error={errors["unit"]}>
             <Select value={form.unit} onValueChange={set("unit")}>
               <SelectTrigger id="m-unit">
                 <SelectValue />
@@ -389,13 +390,13 @@ function MedicineDialog({
               <SelectContent>
                 {Array.from(new Set<string>([...UNITS, form.unit])).map((u) => (
                   <SelectItem key={u} value={u}>
-                    {u}
+                    {unitLabel(u)}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
           </Field>
-          <Field label="Selling price ($)" htmlFor="m-selling" error={errors["selling_price"]}>
+          <Field label="سعر البيع ($)" htmlFor="m-selling" error={errors["selling_price"]}>
             <Input
               id="m-selling"
               type="number"
@@ -405,7 +406,7 @@ function MedicineDialog({
               onChange={(e) => set("selling_price")(e.target.value)}
             />
           </Field>
-          <Field label="Purchase price ($)" htmlFor="m-purchase" error={errors["purchase_price"]}>
+          <Field label="سعر الشراء ($)" htmlFor="m-purchase" error={errors["purchase_price"]}>
             <Input
               id="m-purchase"
               type="number"
@@ -414,7 +415,7 @@ function MedicineDialog({
               onChange={(e) => set("purchase_price")(e.target.value)}
             />
           </Field>
-          <Field label="Minimum stock level" htmlFor="m-min" error={errors["min_stock"]}>
+          <Field label="الحد الأدنى للمخزون" htmlFor="m-min" error={errors["min_stock"]}>
             <Input
               id="m-min"
               type="number"
@@ -425,7 +426,7 @@ function MedicineDialog({
             />
           </Field>
           <Field
-            label="Description"
+            label="الوصف"
             htmlFor="m-description"
             error={errors["description"]}
             className="sm:col-span-2"
@@ -439,11 +440,11 @@ function MedicineDialog({
           </Field>
           <DialogFooter className="sm:col-span-2">
             <Button type="button" variant="outline" onClick={onClose}>
-              Cancel
+              إلغاء
             </Button>
             <Button type="submit" disabled={save.isPending}>
               {save.isPending ? <Loader2 className="animate-spin" /> : null}
-              {medicine ? "Save changes" : "Add medicine"}
+              {medicine ? "حفظ التغييرات" : "إضافة دواء"}
             </Button>
           </DialogFooter>
         </form>

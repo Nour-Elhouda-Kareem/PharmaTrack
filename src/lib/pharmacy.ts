@@ -1,6 +1,7 @@
 // Pharmacy rules shared by the screens. The database enforces the same rules when a sale,
 // purchase or adjustment is saved; these keep the screens honest before saving.
 import { z } from "zod";
+import { translateError } from "@/lib/arabic";
 
 export const EXPIRING_SOON_DAYS = 90;
 
@@ -106,21 +107,21 @@ export function formatMoney(value: number): string {
 const numberField = (message: string) => z.coerce.number({ error: message });
 
 export const medicineSchema = z.object({
-  name: z.string().trim().min(1, "Medicine name is required").max(120, "Name is too long"),
-  generic_name: z.string().trim().max(120, "Generic name is too long"),
-  barcode: z.string().trim().max(64, "Barcode is too long"),
-  category: z.string().trim().min(1, "Choose a category"),
-  manufacturer: z.string().trim().max(120, "Manufacturer is too long"),
-  description: z.string().trim().max(500, "Description is too long"),
-  selling_price: numberField("Enter a selling price").gt(
+  name: z.string().trim().min(1, "اسم الدواء مطلوب").max(120, "الاسم طويل جدًا"),
+  generic_name: z.string().trim().max(120, "الاسم العلمي طويل جدًا"),
+  barcode: z.string().trim().max(64, "الباركود طويل جدًا"),
+  category: z.string().trim().min(1, "اختر التصنيف"),
+  manufacturer: z.string().trim().max(120, "اسم الشركة المصنعة طويل جدًا"),
+  description: z.string().trim().max(500, "الوصف طويل جدًا"),
+  selling_price: numberField("أدخل سعر البيع").gt(
     0,
-    "Selling price must be greater than zero",
+    "يجب أن يكون سعر البيع أكبر من صفر",
   ),
-  purchase_price: numberField("Enter a purchase price").min(0, "Purchase price cannot be negative"),
-  min_stock: numberField("Enter a minimum stock level")
-    .int("Use a whole number")
-    .min(0, "Minimum stock cannot be negative"),
-  unit: z.string().trim().min(1, "Choose a unit"),
+  purchase_price: numberField("أدخل سعر الشراء").min(0, "لا يمكن أن يكون سعر الشراء سالبًا"),
+  min_stock: numberField("أدخل الحد الأدنى للمخزون")
+    .int("استخدم رقمًا صحيحًا")
+    .min(0, "لا يمكن أن يكون الحد الأدنى سالبًا"),
+  unit: z.string().trim().min(1, "اختر الوحدة"),
 });
 
 /** First validation message per field, for showing under each input. */
@@ -134,9 +135,9 @@ export function fieldErrors(issues: readonly { path: PropertyKey[]; message: str
 }
 
 export function errorMessage(error: unknown): string {
-  if (error instanceof Error) return error.message;
+  if (error instanceof Error) return translateError(error.message);
   if (typeof error === "object" && error !== null && "message" in error) {
-    return String((error as { message: unknown }).message);
+    return translateError(String((error as { message: unknown }).message));
   }
-  return "Something went wrong. Please try again.";
+  return "حدث خطأ. حاول مجددًا.";
 }

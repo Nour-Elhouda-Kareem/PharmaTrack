@@ -6,43 +6,44 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Field } from "@/components/pharma/shared";
 import { supabase } from "@/integrations/supabase/client";
+import { translateError } from "@/lib/arabic";
 import { fieldErrors } from "@/lib/pharmacy";
 import { pageHead } from "@/lib/search";
 import logo from "@/assets/pharmatrack-logo.jpg.asset.json";
 
 export const Route = createFileRoute("/auth")({
-  head: () => pageHead("Sign in", "Sign in to PharmaTrack to manage your pharmacy."),
+  head: () => pageHead("تسجيل الدخول", "سجّل الدخول إلى PharmaTrack لإدارة صيدليتك."),
   component: AuthPage,
 });
 
 type Mode = "signin" | "signup" | "forgot";
 
-const email = z.string().trim().email("Enter a valid email address").max(255);
+const email = z.string().trim().email("أدخل بريدًا إلكترونيًا صحيحًا").max(255);
 const schemas = {
-  signin: z.object({ email, password: z.string().min(1, "Enter your password") }),
+  signin: z.object({ email, password: z.string().min(1, "أدخل كلمة المرور") }),
   signup: z.object({
-    name: z.string().trim().min(1, "Enter your name").max(100, "Name is too long"),
+    name: z.string().trim().min(1, "أدخل اسمك").max(100, "الاسم طويل جدًا"),
     email,
-    password: z.string().min(8, "Use at least 8 characters").max(72, "Password is too long"),
+    password: z.string().min(8, "استخدم 8 أحرف على الأقل").max(72, "كلمة المرور طويلة جدًا"),
   }),
   forgot: z.object({ email }),
 };
 
 const copy: Record<Mode, { title: string; subtitle: string; action: string }> = {
   signin: {
-    title: "Welcome back",
-    subtitle: "Sign in to manage your pharmacy.",
-    action: "Sign in",
+    title: "مرحبًا بعودتك",
+    subtitle: "سجّل الدخول لإدارة صيدليتك.",
+    action: "تسجيل الدخول",
   },
   signup: {
-    title: "Create your account",
-    subtitle: "The first account becomes the pharmacy manager.",
-    action: "Create account",
+    title: "إنشاء حساب",
+    subtitle: "أول حساب يصبح مدير الصيدلية.",
+    action: "إنشاء الحساب",
   },
   forgot: {
-    title: "Reset your password",
-    subtitle: "We'll email you a link to choose a new password.",
-    action: "Send reset link",
+    title: "إعادة تعيين كلمة المرور",
+    subtitle: "سنرسل إليك رابطًا عبر البريد لاختيار كلمة مرور جديدة.",
+    action: "إرسال رابط إعادة التعيين",
   },
 };
 
@@ -84,8 +85,8 @@ function AuthPage() {
         if (error) {
           setErrors({
             form: /confirm/i.test(error.message)
-              ? "Please confirm your email first — check your inbox for the link."
-              : "Wrong email or password.",
+              ? "يرجى تأكيد بريدك الإلكتروني أولًا — ستجد الرابط في صندوق الوارد."
+              : "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
           });
           return;
         }
@@ -100,20 +101,20 @@ function AuthPage() {
           },
         });
         if (error) {
-          setErrors({ form: error.message });
+          setErrors({ form: translateError(error.message) });
           return;
         }
         if (data.session) await navigate({ to: "/medicines", replace: true });
-        else setSent("Check your email and open the confirmation link to finish signing up.");
+        else setSent("تحقق من بريدك الإلكتروني وافتح رابط التأكيد لإكمال التسجيل.");
       } else {
         const { error } = await supabase.auth.resetPasswordForEmail(form.email.trim(), {
           redirectTo: `${window.location.origin}/reset-password`,
         });
         if (error) {
-          setErrors({ form: error.message });
+          setErrors({ form: translateError(error.message) });
           return;
         }
-        setSent("If that email has an account, a reset link is on its way.");
+        setSent("إذا كان لهذا البريد حساب، فسيصلك رابط إعادة التعيين قريبًا.");
       }
     } finally {
       setBusy(false);
@@ -128,7 +129,7 @@ function AuthPage() {
         <div className="rounded-2xl border bg-card p-6 shadow-card sm:p-8">
           <img
             src={logo.url}
-            alt="PharmaTrack — Manage, Track, Grow"
+            alt="PharmaTrack"
             width={1083}
             height={590}
             fetchPriority="high"
@@ -145,7 +146,7 @@ function AuthPage() {
           ) : (
             <form onSubmit={submit} noValidate className="mt-6 space-y-4">
               {mode === "signup" ? (
-                <Field label="Full name" htmlFor="name" error={errors["name"]}>
+                <Field label="الاسم الكامل" htmlFor="name" error={errors["name"]}>
                   <Input
                     id="name"
                     autoComplete="name"
@@ -154,7 +155,7 @@ function AuthPage() {
                   />
                 </Field>
               ) : null}
-              <Field label="Email" htmlFor="email" error={errors["email"]}>
+              <Field label="البريد الإلكتروني" htmlFor="email" error={errors["email"]}>
                 <Input
                   id="email"
                   type="email"
@@ -164,7 +165,7 @@ function AuthPage() {
                 />
               </Field>
               {mode !== "forgot" ? (
-                <Field label="Password" htmlFor="password" error={errors["password"]}>
+                <Field label="كلمة المرور" htmlFor="password" error={errors["password"]}>
                   <Input
                     id="password"
                     type="password"
@@ -189,20 +190,20 @@ function AuthPage() {
                   onClick={() => switchMode("forgot")}
                   className="block w-full text-center text-sm font-medium text-teal-strong hover:underline"
                 >
-                  Forgot your password?
+                  نسيت كلمة المرور؟
                 </button>
               ) : null}
             </form>
           )}
 
           <p className="mt-6 border-t pt-5 text-center text-sm text-muted-foreground">
-            {mode === "signin" ? "New to PharmaTrack?" : "Already have an account?"}{" "}
+            {mode === "signin" ? "جديد على PharmaTrack؟" : "لديك حساب بالفعل؟"}{" "}
             <button
               type="button"
               onClick={() => switchMode(mode === "signin" ? "signup" : "signin")}
               className="font-semibold text-teal-strong hover:underline"
             >
-              {mode === "signin" ? "Create an account" : "Sign in"}
+              {mode === "signin" ? "إنشاء حساب" : "تسجيل الدخول"}
             </button>
           </p>
         </div>

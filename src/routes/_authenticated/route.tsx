@@ -51,6 +51,7 @@ import {
   RouteNotFound,
 } from "@/components/pharma/shared";
 import { supabase } from "@/integrations/supabase/client";
+import { roleLabel } from "@/lib/arabic";
 import { expiryStatus, stockLevel, todayISO } from "@/lib/pharmacy";
 import { batchesQuery, meQuery, stockQuery, type Me } from "@/lib/queries";
 
@@ -71,11 +72,11 @@ export const Route = createFileRoute("/_authenticated")({
 });
 
 const modules = [
-  { to: "/medicines", label: "Medicine Management", icon: PillIcon },
-  { to: "/inventory", label: "Inventory Management", icon: Boxes },
-  { to: "/sales", label: "Sales Management", icon: ShoppingCart },
-  { to: "/suppliers", label: "Suppliers & Purchases", icon: Truck },
-  { to: "/expiry", label: "Expiry Date Management", icon: CalendarClock },
+  { to: "/medicines", label: "إدارة الأدوية", icon: PillIcon },
+  { to: "/inventory", label: "إدارة المخزون", icon: Boxes },
+  { to: "/sales", label: "إدارة المبيعات", icon: ShoppingCart },
+  { to: "/suppliers", label: "الموردون والمشتريات", icon: Truck },
+  { to: "/expiry", label: "إدارة تواريخ الصلاحية", icon: CalendarClock },
 ] as const;
 
 function isActive(pathname: string, to: string) {
@@ -84,7 +85,7 @@ function isActive(pathname: string, to: string) {
 }
 
 function pageTitle(pathname: string) {
-  if (pathname.startsWith("/staff")) return "Staff";
+  if (pathname.startsWith("/staff")) return "الموظفون";
   return modules.find((m) => isActive(pathname, m.to))?.label ?? "PharmaTrack";
 }
 
@@ -128,7 +129,7 @@ function AppSidebar() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
   return (
-    <Sidebar collapsible="icon">
+    <Sidebar collapsible="icon" side="right">
       <SidebarHeader className="border-b">
         <Link
           to="/medicines"
@@ -141,7 +142,7 @@ function AppSidebar() {
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>Modules</SidebarGroupLabel>
+          <SidebarGroupLabel>الأقسام</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {modules.map((item) => (
@@ -174,7 +175,7 @@ function TopBar({ me }: { me: Me }) {
 
   return (
     <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b bg-card px-3 sm:px-4">
-      <SidebarTrigger aria-label="Toggle menu" />
+      <SidebarTrigger aria-label="إظهار أو إخفاء القائمة" />
       <BrandMark className="size-8 shrink-0 md:hidden" />
       <h1 className="min-w-0 flex-1 truncate text-base font-bold tracking-tight sm:text-lg">
         {pageTitle(pathname)}
@@ -182,13 +183,13 @@ function TopBar({ me }: { me: Me }) {
       <Notifications />
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" className="h-10 gap-2 px-1.5" aria-label="Account menu">
+          <Button variant="ghost" className="h-10 gap-2 px-1.5" aria-label="قائمة الحساب">
             <span className="flex size-8 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
               {initials}
             </span>
-            <span className="hidden text-left leading-tight sm:block">
+            <span className="hidden text-start leading-tight sm:block">
               <span className="block max-w-32 truncate text-sm font-semibold">{me.name}</span>
-              <span className="block text-xs text-muted-foreground capitalize">{me.role}</span>
+              <span className="block text-xs text-muted-foreground">{roleLabel(me.role)}</span>
             </span>
             <ChevronDown className="hidden text-muted-foreground sm:block" />
           </Button>
@@ -199,8 +200,8 @@ function TopBar({ me }: { me: Me }) {
             <span className="block truncate text-xs font-normal text-muted-foreground">
               {me.email}
             </span>
-            <span className="mt-1 block text-xs font-semibold text-teal-strong capitalize">
-              {me.role}
+            <span className="mt-1 block text-xs font-semibold text-teal-strong">
+              {roleLabel(me.role)}
             </span>
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
@@ -208,13 +209,13 @@ function TopBar({ me }: { me: Me }) {
             <DropdownMenuItem asChild>
               <Link to="/staff">
                 <Users />
-                Staff
+                الموظفون
               </Link>
             </DropdownMenuItem>
           ) : null}
           <DropdownMenuItem onSelect={() => void signOut()}>
             <LogOut />
-            Log out
+            تسجيل الخروج
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -238,40 +239,40 @@ function Notifications() {
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button variant="ghost" size="icon" className="relative" aria-label="Notifications">
+        <Button variant="ghost" size="icon" className="relative" aria-label="الإشعارات">
           <Bell />
           {total > 0 ? (
-            <span className="absolute -top-0.5 -right-0.5 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold text-destructive-foreground">
+            <span className="absolute -top-0.5 -end-0.5 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold text-destructive-foreground">
               {total}
             </span>
           ) : null}
         </Button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-72 p-2">
-        <p className="px-3 py-2 text-sm font-bold">Notifications</p>
+        <p className="px-3 py-2 text-sm font-bold">الإشعارات</p>
         {total === 0 ? (
-          <p className="px-3 pb-3 text-sm text-muted-foreground">Everything looks good.</p>
+          <p className="px-3 pb-3 text-sm text-muted-foreground">كل شيء على ما يرام.</p>
         ) : (
           <div>
             {expired > 0 ? (
               <Link to="/expiry" search={{ status: "expired" }} className={row}>
-                Expired batches <span className={`${count} text-destructive`}>{expired}</span>
+                تشغيلات منتهية الصلاحية <span className={`${count} text-destructive`}>{expired}</span>
               </Link>
             ) : null}
             {expiring > 0 ? (
               <Link to="/expiry" search={{ status: "expiring" }} className={row}>
-                Expiring within 90 days{" "}
+                تنتهي خلال 90 يومًا{" "}
                 <span className={`${count} text-warning-foreground`}>{expiring}</span>
               </Link>
             ) : null}
             {out > 0 ? (
               <Link to="/inventory" search={{ status: "out" }} className={row}>
-                Out of stock <span className={`${count} text-destructive`}>{out}</span>
+                غير متوفر في المخزون <span className={`${count} text-destructive`}>{out}</span>
               </Link>
             ) : null}
             {low > 0 ? (
               <Link to="/inventory" search={{ status: "low" }} className={row}>
-                Low stock <span className={`${count} text-warning-foreground`}>{low}</span>
+                مخزون منخفض <span className={`${count} text-warning-foreground`}>{low}</span>
               </Link>
             ) : null}
           </div>
@@ -289,14 +290,14 @@ function AwaitingAccess({ me }: { me: Me }) {
         <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-accent">
           <Clock className="size-6 text-teal-strong" />
         </div>
-        <h1 className="mt-4 text-xl font-bold tracking-tight">Waiting for approval</h1>
+        <h1 className="mt-4 text-xl font-bold tracking-tight">بانتظار الموافقة</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Your account ({me.email}) is created. A pharmacy manager needs to give you access before
-          you can use PharmaTrack.
+          تم إنشاء حسابك ({me.email}). يجب أن يمنحك مدير الصيدلية صلاحية الدخول قبل أن تتمكن من
+          استخدام PharmaTrack.
         </p>
         <Button variant="outline" className="mt-6" onClick={() => void signOut()}>
           <LogOut />
-          Log out
+          تسجيل الخروج
         </Button>
       </div>
     </div>

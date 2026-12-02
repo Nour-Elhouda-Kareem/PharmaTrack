@@ -159,7 +159,7 @@ export const meQuery = (userId: string, email: string) =>
       return {
         id: userId,
         email,
-        name: fullName || email.split("@")[0] || "Staff",
+        name: fullName || email.split("@")[0] || "موظف",
         role: pickRole(unwrap(roles)),
       };
     },

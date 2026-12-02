@@ -37,7 +37,7 @@ export const Route = createFileRoute("/_authenticated/sales/")({
       context.queryClient.ensureQueryData(stockQuery),
       context.queryClient.ensureQueryData(batchesQuery),
     ]),
-  head: () => pageHead("New sale", "Sell medicines, take payment and print a receipt."),
+  head: () => pageHead("عملية بيع جديدة", "بِع الأدوية واستلم الدفع واطبع الإيصال."),
   component: PosPage,
   errorComponent: RouteError,
   notFoundComponent: RouteNotFound,
@@ -47,10 +47,10 @@ export function SalesNav() {
   return (
     <SubNav>
       <Link to="/sales" {...subNavProps}>
-        New sale
+        بيع جديد
       </Link>
       <Link to="/sales/history" {...subNavProps}>
-        Sales history
+        سجل المبيعات
       </Link>
     </SubNav>
   );
@@ -100,13 +100,13 @@ function PosPage() {
     if (medicine.sellable_quantity <= 0) {
       toast.error(
         medicine.total_quantity > 0
-          ? `${medicine.name} only has expired stock and can't be sold.`
-          : `${medicine.name} is out of stock.`,
+          ? `${medicine.name}: المخزون المتوفر منتهي الصلاحية ولا يمكن بيعه.`
+          : `${medicine.name} غير متوفر في المخزون.`,
       );
       return;
     }
     if (inCart + 1 > medicine.sellable_quantity) {
-      toast.error(`Only ${medicine.sellable_quantity} of ${medicine.name} available.`);
+      toast.error(`المتوفر من ${medicine.name} هو ${medicine.sellable_quantity} فقط.`);
       return;
     }
     setCart(
@@ -119,7 +119,7 @@ function PosPage() {
   function setQuantity(medicine: StockRow, quantity: number) {
     const clamped = Math.max(1, Math.min(Math.floor(quantity) || 1, medicine.sellable_quantity));
     if (quantity > medicine.sellable_quantity) {
-      toast.error(`Only ${medicine.sellable_quantity} of ${medicine.name} available.`);
+      toast.error(`المتوفر من ${medicine.name} هو ${medicine.sellable_quantity} فقط.`);
     }
     setCart(cart.map((l) => (l.id === medicine.id ? { ...l, quantity: clamped } : l)));
   }
@@ -149,7 +149,7 @@ function PosPage() {
       setCart([]);
       setDiscount("");
       setReceipt(sale);
-      toast.success(`Sale ${sale.receipt_number} completed`);
+      toast.success(`تم إتمام عملية البيع ${sale.receipt_number}`);
       await refreshPharmacy(queryClient);
     },
     onError: async (error) => {
@@ -160,14 +160,14 @@ function PosPage() {
 
   return (
     <>
-      <PageIntro title="Sales" description="Search or scan a medicine to add it to the sale." />
+      <PageIntro title="المبيعات" description="ابحث عن دواء أو امسح الباركود لإضافته إلى عملية البيع." />
       <SalesNav />
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_24rem]">
         <Panel>
           <form onSubmit={submitSearch} className="border-b p-3">
             <SearchInput
-              label="Search medicines to sell"
-              placeholder="Search by name or scan a barcode"
+              label="البحث عن دواء للبيع"
+              placeholder="ابحث بالاسم أو امسح الباركود"
               value={term}
               onChange={setTerm}
             />
@@ -175,7 +175,7 @@ function PosPage() {
           <ul className="max-h-[32rem] divide-y overflow-y-auto">
             {results.length === 0 ? (
               <li className="px-4 py-12 text-center text-sm text-muted-foreground">
-                No medicines match your search.
+                لا توجد أدوية تطابق بحثك.
               </li>
             ) : (
               results.map((m) => {
@@ -191,10 +191,10 @@ function PosPage() {
                         {m.generic_name} · {formatMoney(m.selling_price)} ·{" "}
                         <span className={sellable ? "" : "font-semibold text-destructive"}>
                           {sellable
-                            ? `${m.sellable_quantity} available`
+                            ? `المتوفر: ${m.sellable_quantity}`
                             : m.total_quantity > 0
-                              ? "Expired stock only"
-                              : "Out of stock"}
+                              ? "مخزون منتهي الصلاحية فقط"
+                              : "غير متوفر"}
                         </span>
                       </p>
                     </div>
@@ -202,11 +202,11 @@ function PosPage() {
                       size="sm"
                       variant="outline"
                       disabled={!sellable}
-                      aria-label={`Add ${m.name} to sale`}
+                      aria-label={`إضافة ${m.name} إلى البيع`}
                       onClick={() => add(m)}
                     >
                       <Plus />
-                      Add
+                      إضافة
                     </Button>
                   </li>
                 );
@@ -218,14 +218,14 @@ function PosPage() {
         <Panel className="flex flex-col self-start">
           <div className="flex items-center gap-2 border-b px-4 py-3">
             <ShoppingCart className="size-4 text-teal-strong" />
-            <h3 className="font-bold">Current sale</h3>
-            <span className="ml-auto text-xs text-muted-foreground">
-              {lines.length} item{lines.length === 1 ? "" : "s"}
+            <h3 className="font-bold">عملية البيع الحالية</h3>
+            <span className="ms-auto text-xs text-muted-foreground">
+              عدد الأصناف: {lines.length}
             </span>
           </div>
           {lines.length === 0 ? (
             <p className="px-4 py-10 text-center text-sm text-muted-foreground">
-              The cart is empty. Add a medicine to start.
+              السلة فارغة. أضف دواءً للبدء.
             </p>
           ) : (
             <ul className="divide-y">
@@ -247,16 +247,16 @@ function PosPage() {
                       {plan.allocations
                         .map(
                           (a) =>
-                            `Batch ${a.batch.batch_number} ×${a.quantity} (exp. ${formatDate(a.batch.expiry_date)})`,
+                            `تشغيلة ${a.batch.batch_number} ×${a.quantity} (تنتهي ${formatDate(a.batch.expiry_date)})`,
                         )
-                        .join(", ")}
+                        .join("، ")}
                     </p>
                     <div className="flex items-center gap-1">
                       <Button
                         variant="outline"
                         size="icon"
                         className="size-8"
-                        aria-label={`Decrease ${medicine.name}`}
+                        aria-label={`إنقاص ${medicine.name}`}
                         disabled={quantity <= 1}
                         onClick={() => setQuantity(medicine, quantity - 1)}
                       >
@@ -266,7 +266,7 @@ function PosPage() {
                         type="number"
                         min={1}
                         max={medicine.sellable_quantity}
-                        aria-label={`Quantity of ${medicine.name}`}
+                        aria-label={`كمية ${medicine.name}`}
                         className="h-8 w-16 text-center"
                         value={quantity}
                         onChange={(e) => setQuantity(medicine, Number(e.target.value))}
@@ -275,19 +275,19 @@ function PosPage() {
                         variant="outline"
                         size="icon"
                         className="size-8"
-                        aria-label={`Increase ${medicine.name}`}
+                        aria-label={`زيادة ${medicine.name}`}
                         onClick={() => setQuantity(medicine, quantity + 1)}
                       >
                         <Plus />
                       </Button>
-                      <span className="ml-1 text-xs text-muted-foreground">
+                      <span className="ms-1 text-xs text-muted-foreground">
                         × {formatMoney(medicine.selling_price)}
                       </span>
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="ml-auto size-8 text-destructive hover:text-destructive"
-                        aria-label={`Remove ${medicine.name}`}
+                        className="ms-auto size-8 text-destructive hover:text-destructive"
+                        aria-label={`حذف ${medicine.name}`}
                         onClick={() => setCart(cart.filter((l) => l.id !== medicine.id))}
                       >
                         <Trash2 />
@@ -301,7 +301,7 @@ function PosPage() {
 
           <div className="space-y-4 border-t p-4">
             <div className="space-y-1.5">
-              <Label htmlFor="discount">Discount ($)</Label>
+              <Label htmlFor="discount">الخصم ($)</Label>
               <Input
                 id="discount"
                 type="number"
@@ -313,16 +313,16 @@ function PosPage() {
                 onChange={(e) => setDiscount(e.target.value)}
               />
               {canDiscount ? null : (
-                <p className="text-xs text-muted-foreground">Only managers can apply discounts.</p>
+                <p className="text-xs text-muted-foreground">الخصم متاح للمدير فقط.</p>
               )}
             </div>
             <div className="space-y-1.5">
-              <p className="text-sm font-medium">Payment method</p>
+              <p className="text-sm font-medium">طريقة الدفع</p>
               <div className="grid grid-cols-2 gap-2">
                 {(
                   [
-                    { value: "cash", label: "Cash", icon: Banknote },
-                    { value: "card", label: "Card", icon: CreditCard },
+                    { value: "cash", label: "نقدًا", icon: Banknote },
+                    { value: "card", label: "بطاقة", icon: CreditCard },
                   ] as const
                 ).map((option) => (
                   <button
@@ -344,12 +344,14 @@ function PosPage() {
               </div>
             </div>
             <dl className="grid grid-cols-2 gap-y-1 text-sm">
-              <dt className="text-muted-foreground">Subtotal</dt>
-              <dd className="text-right tabular-nums">{formatMoney(totals.subtotal)}</dd>
-              <dt className="text-muted-foreground">Discount</dt>
-              <dd className="text-right tabular-nums">−{formatMoney(totals.discount)}</dd>
-              <dt className="pt-1 text-lg font-bold">Total</dt>
-              <dd className="pt-1 text-right text-lg font-bold tabular-nums">
+              <dt className="text-muted-foreground">المجموع الفرعي</dt>
+              <dd className="text-end tabular-nums">{formatMoney(totals.subtotal)}</dd>
+              <dt className="text-muted-foreground">الخصم</dt>
+              <dd className="text-end tabular-nums">
+                <span dir="ltr">−{formatMoney(totals.discount)}</span>
+              </dd>
+              <dt className="pt-1 text-lg font-bold">الإجمالي</dt>
+              <dd className="pt-1 text-end text-lg font-bold tabular-nums">
                 {formatMoney(totals.total)}
               </dd>
             </dl>
@@ -359,7 +361,7 @@ function PosPage() {
               onClick={() => complete.mutate()}
             >
               {complete.isPending ? <Loader2 className="animate-spin" /> : null}
-              Complete sale
+              إتمام البيع
             </Button>
           </div>
         </Panel>

@@ -55,19 +55,19 @@ interface Search {
 export const Route = createFileRoute("/_authenticated/suppliers")({
   validateSearch: (s: Record<string, unknown>): Search => ({ q: searchString(s, "q") }),
   loader: ({ context }) => context.queryClient.ensureQueryData(suppliersQuery),
-  head: () => pageHead("Suppliers", "Manage the suppliers your pharmacy buys from."),
+  head: () => pageHead("الموردون", "أدِر الموردين الذين تشتري منهم صيدليتك."),
   component: SuppliersPage,
   errorComponent: RouteError,
   notFoundComponent: RouteNotFound,
 });
 
 const supplierSchema = z.object({
-  name: z.string().trim().min(1, "Supplier name is required").max(120, "Name is too long"),
-  contact_person: z.string().trim().max(120, "Too long"),
-  phone: z.string().trim().max(40, "Too long"),
-  email: z.union([z.literal(""), z.string().trim().email("Enter a valid email").max(255)]),
-  address: z.string().trim().max(300, "Too long"),
-  notes: z.string().trim().max(500, "Too long"),
+  name: z.string().trim().min(1, "اسم المورد مطلوب").max(120, "الاسم طويل جدًا"),
+  contact_person: z.string().trim().max(120, "النص طويل جدًا"),
+  phone: z.string().trim().max(40, "النص طويل جدًا"),
+  email: z.union([z.literal(""), z.string().trim().email("أدخل بريدًا إلكترونيًا صحيحًا").max(255)]),
+  address: z.string().trim().max(300, "النص طويل جدًا"),
+  notes: z.string().trim().max(500, "النص طويل جدًا"),
 });
 
 function SuppliersPage() {
@@ -94,14 +94,14 @@ function SuppliersPage() {
       if (error) {
         throw new Error(
           error.code === "23503"
-            ? `${supplier.name} has purchases on record, so it can't be deleted.`
+            ? `لا يمكن حذف ${supplier.name} لوجود مشتريات مسجلة له.`
             : error.message,
         );
       }
     },
     onSuccess: async (_data, supplier) => {
       await refreshPharmacy(queryClient);
-      toast.success(`${supplier.name} deleted`);
+      toast.success(`تم حذف ${supplier.name}`);
       setDeleting(null);
     },
     onError: (error) => {
@@ -113,20 +113,20 @@ function SuppliersPage() {
   return (
     <>
       <PageIntro
-        title="Suppliers"
-        description={`${suppliers.length} suppliers on record.`}
+        title="الموردون"
+        description={`عدد الموردين المسجلين: ${suppliers.length}`}
         actions={
           <Button onClick={() => setEditing("new")}>
             <Plus />
-            Add supplier
+            إضافة مورد
           </Button>
         }
       />
       <Panel>
         <Toolbar>
           <SearchInput
-            label="Search suppliers"
-            placeholder="Search by name, contact, phone or email"
+            label="البحث في الموردين"
+            placeholder="ابحث بالاسم أو المسؤول أو الهاتف أو البريد"
             value={q}
             onChange={(value) =>
               void navigate({ to: ".", search: { q: value || undefined }, replace: true })
@@ -136,17 +136,17 @@ function SuppliersPage() {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Supplier</TableHead>
-              <TableHead>Contact person</TableHead>
-              <TableHead>Phone</TableHead>
-              <TableHead>Email</TableHead>
-              <TableHead>Address</TableHead>
-              <TableHead className="text-right">Actions</TableHead>
+              <TableHead>المورد</TableHead>
+              <TableHead>المسؤول</TableHead>
+              <TableHead>الهاتف</TableHead>
+              <TableHead>البريد الإلكتروني</TableHead>
+              <TableHead>العنوان</TableHead>
+              <TableHead className="text-end">الإجراءات</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {rows.length === 0 ? (
-              <EmptyRow colSpan={6}>No suppliers match your search.</EmptyRow>
+              <EmptyRow colSpan={6}>لا يوجد موردون يطابقون بحثك.</EmptyRow>
             ) : (
               rows.map((s) => (
                 <TableRow key={s.id}>
@@ -159,7 +159,9 @@ function SuppliersPage() {
                     ) : null}
                   </TableCell>
                   <TableCell className="whitespace-nowrap">{s.contact_person || "—"}</TableCell>
-                  <TableCell className="whitespace-nowrap">{s.phone || "—"}</TableCell>
+                  <TableCell className="whitespace-nowrap">
+                    <span dir="ltr">{s.phone || "—"}</span>
+                  </TableCell>
                   <TableCell>{s.email || "—"}</TableCell>
                   <TableCell className="min-w-40">{s.address || "—"}</TableCell>
                   <TableCell>
@@ -167,7 +169,7 @@ function SuppliersPage() {
                       <Button
                         variant="ghost"
                         size="icon"
-                        aria-label={`Edit ${s.name}`}
+                        aria-label={`تعديل ${s.name}`}
                         onClick={() => setEditing(s)}
                       >
                         <Pencil />
@@ -176,7 +178,7 @@ function SuppliersPage() {
                         variant="ghost"
                         size="icon"
                         className="text-destructive hover:text-destructive"
-                        aria-label={`Delete ${s.name}`}
+                        aria-label={`حذف ${s.name}`}
                         onClick={() => setDeleting(s)}
                       >
                         <Trash2 />
@@ -201,13 +203,13 @@ function SuppliersPage() {
       <AlertDialog open={deleting !== null} onOpenChange={(open) => !open && setDeleting(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete {deleting?.name}?</AlertDialogTitle>
+            <AlertDialogTitle>حذف {deleting?.name}؟</AlertDialogTitle>
             <AlertDialogDescription>
-              This removes the supplier from your records. It can't be undone.
+              سيُحذف المورد من سجلاتك، ولا يمكن التراجع عن ذلك.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>إلغاء</AlertDialogCancel>
             <AlertDialogAction
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
               disabled={remove.isPending}
@@ -216,7 +218,7 @@ function SuppliersPage() {
                 if (deleting) remove.mutate(deleting);
               }}
             >
-              Delete supplier
+              حذف المورد
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -247,7 +249,7 @@ function SupplierDialog({ supplier, onClose }: { supplier: SupplierRow | null; o
     },
     onSuccess: async () => {
       await refreshPharmacy(queryClient);
-      toast.success(supplier ? "Supplier updated" : "Supplier added");
+      toast.success(supplier ? "تم تحديث المورد" : "تمت إضافة المورد");
       onClose();
     },
     onError: (error) => toast.error(errorMessage(error)),
@@ -268,21 +270,21 @@ function SupplierDialog({ supplier, onClose }: { supplier: SupplierRow | null; o
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-h-[90vh] max-w-xl overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{supplier ? `Edit ${supplier.name}` : "Add supplier"}</DialogTitle>
-          <DialogDescription>Contact details for ordering and deliveries.</DialogDescription>
+          <DialogTitle>{supplier ? `تعديل ${supplier.name}` : "إضافة مورد"}</DialogTitle>
+          <DialogDescription>بيانات التواصل للطلبات والتوريد.</DialogDescription>
         </DialogHeader>
         <form onSubmit={submit} noValidate className="grid gap-4 sm:grid-cols-2">
-          <Field label="Supplier name" htmlFor="s-name" error={errors["name"]}>
+          <Field label="اسم المورد" htmlFor="s-name" error={errors["name"]}>
             <Input id="s-name" value={form.name} onChange={(e) => set("name", e.target.value)} />
           </Field>
-          <Field label="Contact person" htmlFor="s-contact" error={errors["contact_person"]}>
+          <Field label="المسؤول" htmlFor="s-contact" error={errors["contact_person"]}>
             <Input
               id="s-contact"
               value={form.contact_person}
               onChange={(e) => set("contact_person", e.target.value)}
             />
           </Field>
-          <Field label="Phone number" htmlFor="s-phone" error={errors["phone"]}>
+          <Field label="رقم الهاتف" htmlFor="s-phone" error={errors["phone"]}>
             <Input
               id="s-phone"
               type="tel"
@@ -290,7 +292,7 @@ function SupplierDialog({ supplier, onClose }: { supplier: SupplierRow | null; o
               onChange={(e) => set("phone", e.target.value)}
             />
           </Field>
-          <Field label="Email" htmlFor="s-email" error={errors["email"]}>
+          <Field label="البريد الإلكتروني" htmlFor="s-email" error={errors["email"]}>
             <Input
               id="s-email"
               type="email"
@@ -299,7 +301,7 @@ function SupplierDialog({ supplier, onClose }: { supplier: SupplierRow | null; o
             />
           </Field>
           <Field
-            label="Address"
+            label="العنوان"
             htmlFor="s-address"
             error={errors["address"]}
             className="sm:col-span-2"
@@ -310,7 +312,7 @@ function SupplierDialog({ supplier, onClose }: { supplier: SupplierRow | null; o
               onChange={(e) => set("address", e.target.value)}
             />
           </Field>
-          <Field label="Notes" htmlFor="s-notes" error={errors["notes"]} className="sm:col-span-2">
+          <Field label="ملاحظات" htmlFor="s-notes" error={errors["notes"]} className="sm:col-span-2">
             <Textarea
               id="s-notes"
               rows={2}
@@ -320,11 +322,11 @@ function SupplierDialog({ supplier, onClose }: { supplier: SupplierRow | null; o
           </Field>
           <DialogFooter className="sm:col-span-2">
             <Button type="button" variant="outline" onClick={onClose}>
-              Cancel
+              إلغاء
             </Button>
             <Button type="submit" disabled={save.isPending}>
               {save.isPending ? <Loader2 className="animate-spin" /> : null}
-              {supplier ? "Save changes" : "Add supplier"}
+              {supplier ? "حفظ التغييرات" : "إضافة مورد"}
             </Button>
           </DialogFooter>
         </form>

@@ -80,7 +80,9 @@
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
   --shadow-card: var(--shadow-card);
-  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Manrope", "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+  /* Arabic letters join, so headings never squeeze letter spacing. */
+  --tracking-tight: 0em;
 }
 
 :root {

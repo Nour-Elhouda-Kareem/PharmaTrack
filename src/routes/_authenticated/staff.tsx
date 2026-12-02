@@ -25,7 +25,7 @@ import { pageHead } from "@/lib/search";
 
 export const Route = createFileRoute("/_authenticated/staff")({
   loader: ({ context }) => context.queryClient.ensureQueryData(staffQuery),
-  head: () => pageHead("Staff", "Give staff access and choose who is a manager or a pharmacist."),
+  head: () => pageHead("الموظفون", "امنح الموظفين صلاحية الدخول وحدّد من هو المدير ومن هو الصيدلي."),
   component: StaffPage,
   errorComponent: RouteError,
   notFoundComponent: RouteNotFound,
@@ -48,30 +48,30 @@ function StaffPage() {
     },
     onSuccess: async () => {
       await refreshPharmacy(queryClient);
-      toast.success("Access updated");
+      toast.success("تم تحديث الصلاحية");
     },
     onError: (error) => toast.error(errorMessage(error)),
   });
 
   if (me.role !== "manager") {
     return (
-      <PageIntro title="Staff" description="Only managers can see and change staff access." />
+      <PageIntro title="الموظفون" description="المدير فقط يمكنه عرض صلاحيات الموظفين وتغييرها." />
     );
   }
 
   return (
     <>
       <PageIntro
-        title="Staff"
-        description="New accounts have no access until you give them a role here."
+        title="الموظفون"
+        description="الحسابات الجديدة لا تملك أي صلاحية حتى تمنحها دورًا من هنا."
       />
       <Panel>
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Name</TableHead>
-              <TableHead>Email</TableHead>
-              <TableHead>Access</TableHead>
+              <TableHead>الاسم</TableHead>
+              <TableHead>البريد الإلكتروني</TableHead>
+              <TableHead>الصلاحية</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -80,13 +80,13 @@ function StaffPage() {
                 <TableCell className="font-semibold whitespace-nowrap">
                   {person.name}
                   {person.id === me.id ? (
-                    <span className="ml-2 text-xs font-normal text-muted-foreground">(you)</span>
+                    <span className="ms-2 text-xs font-normal text-muted-foreground">(أنت)</span>
                   ) : null}
                 </TableCell>
                 <TableCell>{person.email}</TableCell>
                 <TableCell>
                   {person.id === me.id ? (
-                    <Pill kind="success">Manager</Pill>
+                    <Pill kind="success">مدير</Pill>
                   ) : (
                     <Select
                       value={person.role ?? "none"}
@@ -98,13 +98,13 @@ function StaffPage() {
                         })
                       }
                     >
-                      <SelectTrigger className="w-40" aria-label={`Access for ${person.name}`}>
+                      <SelectTrigger className="w-40" aria-label={`صلاحية ${person.name}`}>
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="none">No access</SelectItem>
-                        <SelectItem value="pharmacist">Pharmacist</SelectItem>
-                        <SelectItem value="manager">Manager</SelectItem>
+                        <SelectItem value="none">بدون صلاحية</SelectItem>
+                        <SelectItem value="pharmacist">صيدلي</SelectItem>
+                        <SelectItem value="manager">مدير</SelectItem>
                       </SelectContent>
                     </Select>
                   )}

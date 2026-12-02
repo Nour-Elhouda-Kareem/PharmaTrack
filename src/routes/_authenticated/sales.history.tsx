@@ -29,6 +29,7 @@ import {
   formatDateTime,
 } from "@/components/pharma/shared";
 import { ReceiptDialog } from "@/components/pharma/receipt";
+import { paymentLabel, systemText } from "@/lib/arabic";
 import { formatMoney } from "@/lib/pharmacy";
 import { salesQuery, type SaleRow } from "@/lib/queries";
 import { pageHead, searchString } from "@/lib/search";
@@ -45,7 +46,7 @@ export const Route = createFileRoute("/_authenticated/sales/history")({
     payment: searchString(s, "payment"),
   }),
   loader: ({ context }) => context.queryClient.ensureQueryData(salesQuery),
-  head: () => pageHead("Sales history", "Review completed sales and reprint receipts."),
+  head: () => pageHead("سجل المبيعات", "راجع المبيعات المكتملة وأعد طباعة الإيصالات."),
   component: SalesHistoryPage,
   errorComponent: RouteError,
   notFoundComponent: RouteNotFound,
@@ -71,13 +72,13 @@ function SalesHistoryPage() {
 
   return (
     <>
-      <PageIntro title="Sales" description={`${sales.length} completed sales on record.`} />
+      <PageIntro title="المبيعات" description={`عدد المبيعات المكتملة: ${sales.length}`} />
       <SalesNav />
       <Panel>
         <Toolbar>
           <SearchInput
-            label="Search sales"
-            placeholder="Search by receipt number, medicine or staff"
+            label="البحث في المبيعات"
+            placeholder="ابحث برقم الإيصال أو الدواء أو الموظف"
             value={q}
             onChange={(value) => void setSearch({ q: value || undefined })}
           />
@@ -87,33 +88,33 @@ function SalesHistoryPage() {
               void setSearch({ payment: value === "all" ? undefined : value })
             }
           >
-            <SelectTrigger className="sm:w-44" aria-label="Filter by payment method">
+            <SelectTrigger className="sm:w-44" aria-label="تصفية حسب طريقة الدفع">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All payments</SelectItem>
-              <SelectItem value="cash">Cash</SelectItem>
-              <SelectItem value="card">Card</SelectItem>
+              <SelectItem value="all">كل طرق الدفع</SelectItem>
+              <SelectItem value="cash">نقدًا</SelectItem>
+              <SelectItem value="card">بطاقة</SelectItem>
             </SelectContent>
           </Select>
         </Toolbar>
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Receipt</TableHead>
-              <TableHead>Date</TableHead>
-              <TableHead>Served by</TableHead>
-              <TableHead className="text-right">Items</TableHead>
-              <TableHead>Payment</TableHead>
-              <TableHead className="text-right">Discount</TableHead>
-              <TableHead className="text-right">Total</TableHead>
-              <TableHead className="text-right">Details</TableHead>
+              <TableHead>الإيصال</TableHead>
+              <TableHead>التاريخ</TableHead>
+              <TableHead>الموظف</TableHead>
+              <TableHead className="text-end">الكمية</TableHead>
+              <TableHead>طريقة الدفع</TableHead>
+              <TableHead className="text-end">الخصم</TableHead>
+              <TableHead className="text-end">الإجمالي</TableHead>
+              <TableHead className="text-end">التفاصيل</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {rows.length === 0 ? (
               <EmptyRow colSpan={8}>
-                {sales.length === 0 ? "No sales yet. Complete a sale to see it here." : "No sales match your search."}
+                {sales.length === 0 ? "لا توجد مبيعات بعد. أتمم عملية بيع لتظهر هنا." : "لا توجد مبيعات تطابق بحثك."}
               </EmptyRow>
             ) : (
               rows.map((s) => (
@@ -122,29 +123,29 @@ function SalesHistoryPage() {
                     {s.receipt_number}
                   </TableCell>
                   <TableCell className="whitespace-nowrap">{formatDateTime(s.created_at)}</TableCell>
-                  <TableCell className="whitespace-nowrap">{s.cashier_name || "—"}</TableCell>
-                  <TableCell className="text-right tabular-nums">
+                  <TableCell className="whitespace-nowrap">{systemText(s.cashier_name) || "—"}</TableCell>
+                  <TableCell className="text-end tabular-nums">
                     {s.sale_items.reduce((sum, i) => sum + i.quantity, 0)}
                   </TableCell>
                   <TableCell>
                     <Pill kind={s.payment_method === "cash" ? "success" : "info"}>
-                      {s.payment_method === "cash" ? "Cash" : "Card"}
+                      {paymentLabel(s.payment_method)}
                     </Pill>
                   </TableCell>
-                  <TableCell className="text-right tabular-nums">
+                  <TableCell className="text-end tabular-nums">
                     {s.discount > 0 ? formatMoney(s.discount) : "—"}
                   </TableCell>
-                  <TableCell className="text-right font-semibold tabular-nums">
+                  <TableCell className="text-end font-semibold tabular-nums">
                     {formatMoney(s.total)}
                   </TableCell>
-                  <TableCell className="text-right">
+                  <TableCell className="text-end">
                     <Button
                       variant="outline"
                       size="sm"
-                      aria-label={`View receipt ${s.receipt_number}`}
+                      aria-label={`عرض الإيصال ${s.receipt_number}`}
                       onClick={() => setOpen(s)}
                     >
-                      View
+                      عرض
                     </Button>
                   </TableCell>
                 </TableRow>
