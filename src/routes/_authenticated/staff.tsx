@@ -78,12 +78,12 @@ function StaffPage() {
             {staff.map((person) => (
               <TableRow key={person.id}>
                 <TableCell className="font-semibold whitespace-nowrap">
-                  {person.name}
+                  <bdi>{person.name}</bdi>
                   {person.id === me.id ? (
                     <span className="ms-2 text-xs font-normal text-muted-foreground">(أنت)</span>
                   ) : null}
                 </TableCell>
-                <TableCell>{person.email}</TableCell>
+                <TableCell><bdi dir="ltr">{person.email}</bdi></TableCell>
                 <TableCell>
                   {person.id === me.id ? (
                     <Pill kind="success">مدير</Pill>

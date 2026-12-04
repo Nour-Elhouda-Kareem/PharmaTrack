@@ -120,10 +120,10 @@ function SalesHistoryPage() {
               rows.map((s) => (
                 <TableRow key={s.id}>
                   <TableCell className="font-mono text-xs font-semibold">
-                    {s.receipt_number}
+                    <bdi dir="ltr">{s.receipt_number}</bdi>
                   </TableCell>
                   <TableCell className="whitespace-nowrap">{formatDateTime(s.created_at)}</TableCell>
-                  <TableCell className="whitespace-nowrap">{systemText(s.cashier_name) || "—"}</TableCell>
+                  <TableCell className="whitespace-nowrap"><bdi>{systemText(s.cashier_name) || "—"}</bdi></TableCell>
                   <TableCell className="text-end tabular-nums">
                     {s.sale_items.reduce((sum, i) => sum + i.quantity, 0)}
                   </TableCell>

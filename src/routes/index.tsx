@@ -4,6 +4,6 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 // sends signed-out visitors to /auth.
 export const Route = createFileRoute("/")({
   beforeLoad: () => {
-    throw redirect({ to: "/medicines" });
+    throw redirect({ to: "/dashboard" });
   },
 });

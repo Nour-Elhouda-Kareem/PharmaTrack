@@ -151,10 +151,10 @@ function ExpiryPage() {
               rows.map((b) => (
                 <TableRow key={b.id}>
                   <TableCell className="min-w-44">
-                    <span className="font-semibold">{b.medicines?.name ?? "—"}</span>
-                    <span className="block text-xs text-muted-foreground">{b.medicines?.code}</span>
+                    <span className="font-semibold"><bdi>{b.medicines?.name ?? "—"}</bdi></span>
+                    <span className="block text-xs text-muted-foreground"><bdi dir="ltr">{b.medicines?.code}</bdi></span>
                   </TableCell>
-                  <TableCell className="font-mono text-xs">{b.batch_number}</TableCell>
+                  <TableCell className="font-mono text-xs"><bdi dir="ltr">{b.batch_number}</bdi></TableCell>
                   <TableCell className="text-end font-semibold tabular-nums">
                     {b.quantity}
                   </TableCell>

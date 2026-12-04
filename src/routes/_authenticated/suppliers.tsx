@@ -1,7 +1,7 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
-import { Loader2, Pencil, Plus, Trash2 } from "lucide-react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { Loader2, Pencil, Plus, ReceiptText, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
 import {
@@ -41,7 +41,9 @@ import {
   RouteError,
   RouteNotFound,
   SearchInput,
+  SubNav,
   Toolbar,
+  subNavProps,
 } from "@/components/pharma/shared";
 import { supabase } from "@/integrations/supabase/client";
 import { errorMessage, fieldErrors } from "@/lib/pharmacy";
@@ -50,10 +52,14 @@ import { pageHead, searchString } from "@/lib/search";
 
 interface Search {
   q?: string | undefined;
+  new?: string | undefined;
 }
 
 export const Route = createFileRoute("/_authenticated/suppliers")({
-  validateSearch: (s: Record<string, unknown>): Search => ({ q: searchString(s, "q") }),
+  validateSearch: (s: Record<string, unknown>): Search => ({
+    q: searchString(s, "q"),
+    new: searchString(s, "new"),
+  }),
   loader: ({ context }) => context.queryClient.ensureQueryData(suppliersQuery),
   head: () => pageHead("الموردون", "أدِر الموردين الذين تشتري منهم صيدليتك."),
   component: SuppliersPage,
@@ -71,12 +77,19 @@ const supplierSchema = z.object({
 });
 
 function SuppliersPage() {
-  const { q = "" } = Route.useSearch();
+  const { q = "", new: openNew } = Route.useSearch();
   const navigate = Route.useNavigate();
   const queryClient = useQueryClient();
   const { data: suppliers } = useSuspenseQuery(suppliersQuery);
   const [editing, setEditing] = useState<SupplierRow | "new" | null>(null);
   const [deleting, setDeleting] = useState<SupplierRow | null>(null);
+
+  // A shortcut link can ask for the "add" form; open it once and tidy the address.
+  useEffect(() => {
+    if (!openNew) return;
+    setEditing("new");
+    void navigate({ to: ".", search: (prev) => ({ ...prev, new: undefined }), replace: true });
+  }, [openNew, navigate]);
 
   const term = q.trim().toLowerCase();
   const rows = suppliers.filter(
@@ -112,6 +125,14 @@ function SuppliersPage() {
 
   return (
     <>
+      <SubNav>
+        <Link to="/suppliers" {...subNavProps}>
+          الموردون
+        </Link>
+        <Link to="/purchases" {...subNavProps}>
+          المشتريات
+        </Link>
+      </SubNav>
       <PageIntro
         title="الموردون"
         description={`عدد الموردين المسجلين: ${suppliers.length}`}
@@ -151,21 +172,31 @@ function SuppliersPage() {
               rows.map((s) => (
                 <TableRow key={s.id}>
                   <TableCell className="min-w-44 font-semibold">
-                    {s.name}
+                    <bdi>{s.name}</bdi>
                     {s.notes ? (
                       <span className="block text-xs font-normal text-muted-foreground">
-                        {s.notes}
+                        <bdi>{s.notes}</bdi>
                       </span>
                     ) : null}
                   </TableCell>
-                  <TableCell className="whitespace-nowrap">{s.contact_person || "—"}</TableCell>
+                  <TableCell className="whitespace-nowrap"><bdi>{s.contact_person || "—"}</bdi></TableCell>
                   <TableCell className="whitespace-nowrap">
                     <span dir="ltr">{s.phone || "—"}</span>
                   </TableCell>
-                  <TableCell>{s.email || "—"}</TableCell>
-                  <TableCell className="min-w-40">{s.address || "—"}</TableCell>
+                  <TableCell><bdi dir="ltr">{s.email || "—"}</bdi></TableCell>
+                  <TableCell className="min-w-40"><bdi>{s.address || "—"}</bdi></TableCell>
                   <TableCell>
                     <div className="flex justify-end gap-1">
+                      <Button asChild variant="ghost" size="icon">
+                        <Link
+                          to="/purchases"
+                          search={{ supplier: s.id }}
+                          aria-label={`مشتريات ${s.name}`}
+                          title="سجل المشتريات"
+                        >
+                          <ReceiptText />
+                        </Link>
+                      </Button>
                       <Button
                         variant="ghost"
                         size="icon"

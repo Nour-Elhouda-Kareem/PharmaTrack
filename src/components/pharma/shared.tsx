@@ -22,11 +22,11 @@ export function BrandMark({ className }: { className?: string }) {
   return <img src={logoMark.url} alt="" className={cn("size-9 object-contain", className)} />;
 }
 
-export function BrandName({ className }: { className?: string }) {
+export function BrandName({ className, onDark }: { className?: string; onDark?: boolean }) {
   return (
     <span dir="ltr" className={cn("text-lg font-extrabold tracking-tight", className)}>
-      <span className="text-primary">Pharma</span>
-      <span className="text-teal-strong">Track</span>
+      <span className={onDark ? "text-sidebar-foreground" : "text-primary"}>Pharma</span>
+      <span className={onDark ? "text-teal" : "text-teal-strong"}>Track</span>
     </span>
   );
 }
@@ -64,7 +64,7 @@ export function RouteNotFound() {
     <div className="mx-auto max-w-md py-16 text-center">
       <h2 className="text-lg font-bold">الصفحة غير موجودة</h2>
       <Button asChild className="mt-5">
-        <Link to="/medicines">العودة إلى الأدوية</Link>
+        <Link to="/dashboard">العودة إلى لوحة التحكم</Link>
       </Button>
     </div>
   );
@@ -92,7 +92,7 @@ export function PageIntro({
 
 export function Panel({ className, children }: { className?: string; children: ReactNode }) {
   return (
-    <div className={cn("rounded-xl border bg-card shadow-card", className)}>{children}</div>
+    <div className={cn("min-w-0 overflow-hidden rounded-xl border bg-card shadow-card", className)}>{children}</div>
   );
 }
 
@@ -214,11 +214,11 @@ export function formatDateTime(date: string): string {
 }
 
 const subNavLink =
-  "rounded-md px-3 py-1.5 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground";
+  "whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground";
 const subNavActive = "bg-card text-foreground shadow-card";
 
 export function SubNav({ children }: { children: ReactNode }) {
-  return <nav className="mb-5 inline-flex gap-1 rounded-lg bg-muted p-1">{children}</nav>;
+  return <nav className="mb-5 inline-flex max-w-full gap-1 overflow-x-auto rounded-lg bg-muted p-1">{children}</nav>;
 }
 
 export const subNavProps = {

@@ -25,11 +25,11 @@ export function Receipt({ sale }: { sale: SaleRow }) {
       </div>
       <dl className="grid grid-cols-2 gap-x-4 gap-y-1 border-b border-dashed py-3 text-xs">
         <dt className="text-muted-foreground">رقم الإيصال</dt>
-        <dd className="text-end font-semibold">{sale.receipt_number}</dd>
+        <dd className="text-end font-semibold"><bdi dir="ltr">{sale.receipt_number}</bdi></dd>
         <dt className="text-muted-foreground">التاريخ</dt>
         <dd className="text-end">{formatDateTime(sale.created_at)}</dd>
         <dt className="text-muted-foreground">الموظف</dt>
-        <dd className="text-end">{systemText(sale.cashier_name) || "—"}</dd>
+        <dd className="text-end"><bdi>{systemText(sale.cashier_name) || "—"}</bdi></dd>
         <dt className="text-muted-foreground">طريقة الدفع</dt>
         <dd className="text-end">{paymentLabel(sale.payment_method)}</dd>
       </dl>
@@ -46,9 +46,9 @@ export function Receipt({ sale }: { sale: SaleRow }) {
           {sale.sale_items.map((item) => (
             <tr key={item.id} className="align-top">
               <td className="py-1.5 pe-2">
-                <span className="font-semibold">{item.medicine_name}</span>
+                <span className="font-semibold"><bdi>{item.medicine_name}</bdi></span>
                 <span className="block text-[11px] text-muted-foreground">
-                  تشغيلة {item.batch_number}
+                  تشغيلة <bdi dir="ltr">{item.batch_number}</bdi>
                 </span>
               </td>
               <td className="py-1.5 text-end tabular-nums">{item.quantity}</td>

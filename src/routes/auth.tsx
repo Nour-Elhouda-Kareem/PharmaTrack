@@ -57,7 +57,7 @@ function AuthPage() {
 
   useEffect(() => {
     void supabase.auth.getSession().then(({ data }) => {
-      if (data.session) void navigate({ to: "/medicines", replace: true });
+      if (data.session) void navigate({ to: "/dashboard", replace: true });
     });
   }, [navigate]);
 
@@ -90,7 +90,7 @@ function AuthPage() {
           });
           return;
         }
-        await navigate({ to: "/medicines", replace: true });
+        await navigate({ to: "/dashboard", replace: true });
       } else if (mode === "signup") {
         const { data, error } = await supabase.auth.signUp({
           email: form.email.trim(),
@@ -104,7 +104,7 @@ function AuthPage() {
           setErrors({ form: translateError(error.message) });
           return;
         }
-        if (data.session) await navigate({ to: "/medicines", replace: true });
+        if (data.session) await navigate({ to: "/dashboard", replace: true });
         else setSent("تحقق من بريدك الإلكتروني وافتح رابط التأكيد لإكمال التسجيل.");
       } else {
         const { error } = await supabase.auth.resetPasswordForEmail(form.email.trim(), {

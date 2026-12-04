@@ -13,6 +13,7 @@ import {
   CalendarClock,
   ChevronDown,
   Clock,
+  LayoutDashboard,
   LogOut,
   Pill as PillIcon,
   ShoppingCart,
@@ -52,6 +53,7 @@ import {
 } from "@/components/pharma/shared";
 import { supabase } from "@/integrations/supabase/client";
 import { roleLabel } from "@/lib/arabic";
+import { cn } from "@/lib/utils";
 import { expiryStatus, stockLevel, todayISO } from "@/lib/pharmacy";
 import { batchesQuery, meQuery, stockQuery, type Me } from "@/lib/queries";
 
@@ -72,6 +74,7 @@ export const Route = createFileRoute("/_authenticated")({
 });
 
 const modules = [
+  { to: "/dashboard", label: "لوحة التحكم", icon: LayoutDashboard },
   { to: "/medicines", label: "إدارة الأدوية", icon: PillIcon },
   { to: "/inventory", label: "إدارة المخزون", icon: Boxes },
   { to: "/sales", label: "إدارة المبيعات", icon: ShoppingCart },
@@ -130,14 +133,14 @@ function AppSidebar() {
 
   return (
     <Sidebar collapsible="icon" side="right">
-      <SidebarHeader className="border-b">
+      <SidebarHeader className="border-b border-sidebar-border">
         <Link
-          to="/medicines"
+          to="/dashboard"
           onClick={() => setOpenMobile(false)}
           className="flex h-10 items-center gap-2 overflow-hidden px-1"
         >
-          <BrandMark className={collapsed ? "size-8" : "size-9"} />
-          {collapsed ? null : <BrandName />}
+          <BrandMark className={cn("shrink-0 rounded-lg bg-card p-1", collapsed ? "size-8" : "size-9")} />
+          {collapsed ? null : <BrandName onDark />}
         </Link>
       </SidebarHeader>
       <SidebarContent>
@@ -151,7 +154,7 @@ function AppSidebar() {
                     asChild
                     tooltip={item.label}
                     isActive={isActive(pathname, item.to)}
-                    className="h-10 font-medium data-[active=true]:font-bold data-[active=true]:text-teal-strong"
+                    className="h-10 font-medium min-h-11 data-[active=true]:font-bold data-[active=true]:text-teal md:min-h-0"
                   >
                     <Link to={item.to} onClick={() => setOpenMobile(false)}>
                       <item.icon />
@@ -188,16 +191,16 @@ function TopBar({ me }: { me: Me }) {
               {initials}
             </span>
             <span className="hidden text-start leading-tight sm:block">
-              <span className="block max-w-32 truncate text-sm font-semibold">{me.name}</span>
+              <span dir="auto" className="block max-w-56 text-sm font-semibold break-words">{me.name}</span>
               <span className="block text-xs text-muted-foreground">{roleLabel(me.role)}</span>
             </span>
             <ChevronDown className="hidden text-muted-foreground sm:block" />
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-56">
+        <DropdownMenuContent align="end" className="w-64 max-w-[calc(100vw-1.5rem)]">
           <DropdownMenuLabel>
-            <span className="block truncate">{me.name}</span>
-            <span className="block truncate text-xs font-normal text-muted-foreground">
+            <span dir="auto" className="block break-words">{me.name}</span>
+            <span dir="ltr" className="block text-start text-xs font-normal break-all text-muted-foreground">
               {me.email}
             </span>
             <span className="mt-1 block text-xs font-semibold text-teal-strong">
@@ -248,7 +251,7 @@ function Notifications() {
           ) : null}
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-72 p-2">
+      <PopoverContent align="end" className="w-72 max-w-[calc(100vw-1.5rem)] p-2">
         <p className="px-3 py-2 text-sm font-bold">الإشعارات</p>
         {total === 0 ? (
           <p className="px-3 pb-3 text-sm text-muted-foreground">كل شيء على ما يرام.</p>
@@ -292,7 +295,7 @@ function AwaitingAccess({ me }: { me: Me }) {
         </div>
         <h1 className="mt-4 text-xl font-bold tracking-tight">بانتظار الموافقة</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          تم إنشاء حسابك ({me.email}). يجب أن يمنحك مدير الصيدلية صلاحية الدخول قبل أن تتمكن من
+          تم إنشاء حسابك (<bdi dir="ltr">{me.email}</bdi>). يجب أن يمنحك مدير الصيدلية صلاحية الدخول قبل أن تتمكن من
           استخدام PharmaTrack.
         </p>
         <Button variant="outline" className="mt-6" onClick={() => void signOut()}>

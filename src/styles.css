@@ -121,13 +121,14 @@
   --chart-3: oklch(0.239 0.058 256.7);
   --chart-4: oklch(0.769 0.165 70.1);
   --chart-5: oklch(0.801 0.134 190.6);
-  --sidebar: oklch(1 0 0);
-  --sidebar-foreground: oklch(0.292 0.068 260.4);
-  --sidebar-primary: oklch(0.239 0.058 256.7);
-  --sidebar-primary-foreground: oklch(1 0 0);
-  --sidebar-accent: oklch(0.955 0.03 180);
-  --sidebar-accent-foreground: oklch(0.239 0.058 256.7);
-  --sidebar-border: oklch(0.933 0.012 239.9);
+  /* Navy side menu: light text, teal for the current section. */
+  --sidebar: oklch(0.239 0.058 256.7);
+  --sidebar-foreground: oklch(0.93 0.015 240);
+  --sidebar-primary: oklch(0.72 0.132 178.9);
+  --sidebar-primary-foreground: oklch(0.239 0.058 256.7);
+  --sidebar-accent: oklch(0.32 0.06 256.7);
+  --sidebar-accent-foreground: oklch(1 0 0);
+  --sidebar-border: oklch(0.34 0.05 256.7);
   --sidebar-ring: oklch(0.72 0.132 178.9);
 }
 

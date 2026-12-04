@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   allocateFefo,
   cartTotals,
+  expiryAlerts,
+  needsRestock,
+  purchaseItemSchema,
   expiryStatus,
   medicineSchema,
   stockLevel,
@@ -96,5 +99,46 @@ describe("medicine validation", () => {
   });
   it("rejects a negative purchase price", () => {
     expect(medicineSchema.safeParse({ ...valid, purchase_price: "-1" }).success).toBe(false);
+  });
+});
+
+describe("dashboard alerts", () => {
+  it("lists medicines at or under their minimum, and those with nothing to sell", () => {
+    const rows = needsRestock([
+      { name: "ok", sellable_quantity: 11, min_stock: 10 },
+      { name: "low", sellable_quantity: 10, min_stock: 10 },
+      { name: "out", sellable_quantity: 0, min_stock: 0 },
+    ]);
+    expect(rows.map((r) => r.name)).toEqual(["out", "low"]);
+  });
+  it("counts batches expiring within 90 days separately from expired ones", () => {
+    const { expired, expiring } = expiryAlerts(
+      [
+        batch("gone", 5, "2026-11-30"),
+        batch("soon", 5, "2027-03-01"),
+        batch("fine", 5, "2027-03-02"),
+        batch("empty", 0, "2026-12-10"),
+      ],
+      today,
+    );
+    expect(expired.map((b) => b.id)).toEqual(["gone"]);
+    expect(expiring.map((b) => b.id)).toEqual(["soon"]);
+  });
+});
+
+describe("purchase lines", () => {
+  const line = {
+    medicine_id: "m1",
+    quantity: "10",
+    purchase_price: "2.5",
+    batch_number: "B1",
+    expiry_date: "2027-06-01",
+  };
+  it("accepts a complete line", () => {
+    expect(purchaseItemSchema(today).safeParse(line).success).toBe(true);
+  });
+  it("rejects a zero quantity and an expiry date that has passed", () => {
+    expect(purchaseItemSchema(today).safeParse({ ...line, quantity: "0" }).success).toBe(false);
+    expect(purchaseItemSchema(today).safeParse({ ...line, expiry_date: "2026-11-30" }).success).toBe(false);
   });
 });

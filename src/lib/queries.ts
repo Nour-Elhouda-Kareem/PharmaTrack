@@ -127,6 +127,18 @@ export const salesQuery = queryOptions({
     ),
 });
 
+/** Sales completed since `dayStart` (the start of today on this device). */
+export const todaySalesQuery = (dayStart: string) =>
+  queryOptions({
+    queryKey: ["pharma", "sales", "today", dayStart],
+    queryFn: async (): Promise<{ count: number; total: number }> => {
+      const rows = unwrap(
+        await supabase.from("sales").select("total").gte("created_at", dayStart).limit(5000),
+      );
+      return { count: rows.length, total: rows.reduce((sum, r) => sum + Number(r.total), 0) };
+    },
+  });
+
 export async function fetchSale(id: string): Promise<SaleRow> {
   return unwrap(await supabase.from("sales").select("*, sale_items(*)").eq("id", id).single());
 }

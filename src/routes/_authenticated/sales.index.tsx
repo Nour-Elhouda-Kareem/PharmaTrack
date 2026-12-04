@@ -186,9 +186,9 @@ function PosPage() {
                     className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3"
                   >
                     <div className="min-w-0">
-                      <p className="truncate font-semibold">{m.name}</p>
-                      <p className="truncate text-xs text-muted-foreground">
-                        {m.generic_name} · {formatMoney(m.selling_price)} ·{" "}
+                      <p className="break-words font-semibold"><bdi>{m.name}</bdi></p>
+                      <p className="text-xs text-muted-foreground">
+                        <bdi>{m.generic_name}</bdi> · {formatMoney(m.selling_price)} ·{" "}
                         <span className={sellable ? "" : "font-semibold text-destructive"}>
                           {sellable
                             ? `المتوفر: ${m.sellable_quantity}`
@@ -238,7 +238,7 @@ function PosPage() {
                 return (
                   <li key={medicine.id} className="space-y-2 px-4 py-3">
                     <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
-                      <p className="truncate font-semibold">{medicine.name}</p>
+                      <p className="break-words font-semibold"><bdi>{medicine.name}</bdi></p>
                       <p className="font-semibold tabular-nums">
                         {formatMoney(medicine.selling_price * quantity)}
                       </p>

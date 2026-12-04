@@ -51,6 +51,34 @@ export function stockLevel(sellableQuantity: number, minStock: number): StockLev
   return "ok";
 }
 
+/** Midnight today on this device, as a timestamp the database can compare sales against. */
+export function startOfTodayISO(now: Date = new Date()): string {
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString();
+}
+
+/** Medicines that need restocking: nothing sellable, or at or under their minimum. */
+export function needsRestock<M extends { sellable_quantity: number; min_stock: number }>(
+  medicines: readonly M[],
+): M[] {
+  return medicines
+    .filter((m) => stockLevel(m.sellable_quantity, m.min_stock) !== "ok")
+    .sort((a, b) => a.sellable_quantity - b.sellable_quantity);
+}
+
+/** Batches still in stock that are expired or expire within the warning window, soonest first. */
+export function expiryAlerts<B extends { quantity: number; expiry_date: string }>(
+  batches: readonly B[],
+  today: string,
+): { expired: B[]; expiring: B[] } {
+  const live = batches
+    .filter((b) => b.quantity > 0)
+    .sort((a, b) => a.expiry_date.localeCompare(b.expiry_date));
+  return {
+    expired: live.filter((b) => expiryStatus(b.expiry_date, today) === "expired"),
+    expiring: live.filter((b) => expiryStatus(b.expiry_date, today) === "expiring"),
+  };
+}
+
 export interface BatchLike {
   id: string;
   batch_number: string;
@@ -123,6 +151,19 @@ export const medicineSchema = z.object({
     .min(0, "لا يمكن أن يكون الحد الأدنى سالبًا"),
   unit: z.string().trim().min(1, "اختر الوحدة"),
 });
+
+/** One line of a purchase order. Stock that has already expired cannot be ordered. */
+export const purchaseItemSchema = (today: string) =>
+  z.object({
+    medicine_id: z.string().min(1, "اختر الدواء"),
+    quantity: numberField("أدخل الكمية").int("استخدم رقمًا صحيحًا").gt(0, "الكمية يجب أن تكون أكبر من صفر"),
+    purchase_price: numberField("أدخل سعر الشراء").min(0, "لا يمكن أن يكون سعر الشراء سالبًا"),
+    batch_number: z.string().trim().min(1, "رقم التشغيلة مطلوب").max(60, "رقم التشغيلة طويل جدًا"),
+    expiry_date: z
+      .string()
+      .regex(/^\d{4}-\d{2}-\d{2}$/, "أدخل تاريخ الانتهاء")
+      .refine((date) => date >= today, "تاريخ الانتهاء قد مضى"),
+  });
 
 /** First validation message per field, for showing under each input. */
 export function fieldErrors(issues: readonly { path: PropertyKey[]; message: string }[]) {

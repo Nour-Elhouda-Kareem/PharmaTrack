@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { Loader2, Pencil, Plus, Trash2 } from "lucide-react";
@@ -66,12 +66,14 @@ import { pageHead, searchString } from "@/lib/search";
 interface Search {
   q?: string | undefined;
   category?: string | undefined;
+  new?: string | undefined;
 }
 
 export const Route = createFileRoute("/_authenticated/medicines")({
   validateSearch: (s: Record<string, unknown>): Search => ({
     q: searchString(s, "q"),
     category: searchString(s, "category"),
+    new: searchString(s, "new"),
   }),
   loader: ({ context }) => context.queryClient.ensureQueryData(stockQuery),
   head: () => pageHead("الأدوية", "أضف الأدوية التي تبيعها صيدليتك وعدّلها وابحث فيها."),
@@ -81,7 +83,7 @@ export const Route = createFileRoute("/_authenticated/medicines")({
 });
 
 function MedicinesPage() {
-  const { q = "", category = "all" } = Route.useSearch();
+  const { q = "", category = "all", new: openNew } = Route.useSearch();
   const navigate = Route.useNavigate();
   const queryClient = useQueryClient();
   const { data: medicines } = useSuspenseQuery(stockQuery);
@@ -90,6 +92,13 @@ function MedicinesPage() {
 
   const setSearch = (patch: Search) =>
     navigate({ to: ".", search: (prev) => ({ ...prev, ...patch }), replace: true });
+
+  // A shortcut link can ask for the "add" form; open it once and tidy the address.
+  useEffect(() => {
+    if (!openNew) return;
+    setEditing("new");
+    void navigate({ to: ".", search: (prev) => ({ ...prev, new: undefined }), replace: true });
+  }, [openNew, navigate]);
 
   const term = q.trim().toLowerCase();
   const categories = Array.from(
@@ -187,16 +196,16 @@ function MedicinesPage() {
             ) : (
               rows.map((m) => (
                 <TableRow key={m.id}>
-                  <TableCell className="font-mono text-xs whitespace-nowrap">{m.code}</TableCell>
+                  <TableCell className="font-mono text-xs whitespace-nowrap"><bdi dir="ltr">{m.code}</bdi></TableCell>
                   <TableCell className="min-w-44">
-                    <span className="font-semibold">{m.name}</span>
-                    <span className="block text-xs text-muted-foreground">{m.generic_name}</span>
+                    <span className="font-semibold"><bdi>{m.name}</bdi></span>
+                    <span className="block text-xs text-muted-foreground"><bdi>{m.generic_name}</bdi></span>
                   </TableCell>
-                  <TableCell className="font-mono text-xs">{m.barcode ?? "—"}</TableCell>
+                  <TableCell className="font-mono text-xs"><bdi dir="ltr">{m.barcode ?? "—"}</bdi></TableCell>
                   <TableCell>
                     <Pill kind="info">{categoryLabel(m.category)}</Pill>
                   </TableCell>
-                  <TableCell className="whitespace-nowrap">{m.manufacturer || "—"}</TableCell>
+                  <TableCell className="whitespace-nowrap"><bdi>{m.manufacturer || "—"}</bdi></TableCell>
                   <TableCell className="text-end font-semibold tabular-nums">
                     {formatMoney(m.selling_price)}
                   </TableCell>

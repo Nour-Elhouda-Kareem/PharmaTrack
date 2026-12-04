@@ -216,8 +216,8 @@ function InventoryPage() {
                 stockRows.map((m) => (
                   <TableRow key={m.id}>
                     <TableCell className="min-w-44">
-                      <span className="font-semibold">{m.name}</span>
-                      <span className="block text-xs text-muted-foreground">{m.code}</span>
+                      <span className="font-semibold"><bdi>{m.name}</bdi></span>
+                      <span className="block text-xs text-muted-foreground"><bdi dir="ltr">{m.code}</bdi></span>
                     </TableCell>
                     <TableCell className="whitespace-nowrap">{categoryLabel(m.category)}</TableCell>
                     <TableCell className="text-end font-semibold tabular-nums">
@@ -321,10 +321,10 @@ function MovementTable({ rows, showMedicine }: { rows: MovementRow[]; showMedici
               <TableCell className="whitespace-nowrap">{formatDateTime(m.created_at)}</TableCell>
               {showMedicine ? (
                 <TableCell className="font-semibold whitespace-nowrap">
-                  {m.medicines?.name ?? "—"}
+                  <bdi>{m.medicines?.name ?? "—"}</bdi>
                 </TableCell>
               ) : null}
-              <TableCell className="font-mono text-xs">{m.batch_number || "—"}</TableCell>
+              <TableCell className="font-mono text-xs"><bdi dir="ltr">{m.batch_number || "—"}</bdi></TableCell>
               <TableCell>
                 <Pill kind={movementKind[m.type]}>{movementLabel[m.type]}</Pill>
               </TableCell>
@@ -332,12 +332,12 @@ function MovementTable({ rows, showMedicine }: { rows: MovementRow[]; showMedici
                 <Quantity value={m.quantity} />
               </TableCell>
               <TableCell className="min-w-40 text-sm">
-                {systemText(m.note)}
+                <bdi>{systemText(m.note)}</bdi>
                 {m.reference ? (
-                  <span className="block text-xs text-muted-foreground">{systemText(m.reference)}</span>
+                  <span className="block text-xs text-muted-foreground"><bdi>{systemText(m.reference)}</bdi></span>
                 ) : null}
               </TableCell>
-              <TableCell className="whitespace-nowrap">{systemText(m.created_by_name) || "—"}</TableCell>
+              <TableCell className="whitespace-nowrap"><bdi>{systemText(m.created_by_name) || "—"}</bdi></TableCell>
             </TableRow>
           ))
         )}
@@ -361,9 +361,9 @@ function StockDetail({
   return (
     <>
       <DialogHeader>
-        <DialogTitle>{medicine.name}</DialogTitle>
+        <DialogTitle><bdi>{medicine.name}</bdi></DialogTitle>
         <DialogDescription>
-          {medicine.code} · قابل للبيع: {medicine.sellable_quantity} {unitLabel(medicine.unit)} · الحد
+          <bdi dir="ltr">{medicine.code}</bdi> · قابل للبيع: {medicine.sellable_quantity} {unitLabel(medicine.unit)} · الحد
           الأدنى: {medicine.min_stock}
         </DialogDescription>
       </DialogHeader>
@@ -388,7 +388,7 @@ function StockDetail({
               ) : (
                 batches.map((b) => (
                   <TableRow key={b.id}>
-                    <TableCell className="font-mono text-xs">{b.batch_number}</TableCell>
+                    <TableCell className="font-mono text-xs"><bdi dir="ltr">{b.batch_number}</bdi></TableCell>
                     <TableCell className="text-end font-semibold tabular-nums">
                       {b.quantity}
                     </TableCell>
@@ -469,7 +469,7 @@ function AdjustDialog({ batch, onClose }: { batch: BatchRow; onClose: () => void
         <DialogHeader>
           <DialogTitle>تعديل المخزون</DialogTitle>
           <DialogDescription>
-            {batch.medicines?.name} · تشغيلة {batch.batch_number} · في المخزون: {batch.quantity}
+            <bdi>{batch.medicines?.name}</bdi> · تشغيلة <bdi dir="ltr">{batch.batch_number}</bdi> · في المخزون: {batch.quantity}
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={submit} noValidate className="space-y-4">

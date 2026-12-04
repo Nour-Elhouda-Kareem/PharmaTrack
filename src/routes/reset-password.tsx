@@ -42,7 +42,7 @@ function ResetPasswordPage() {
       return;
     }
     toast.success("تم تحديث كلمة المرور");
-    await navigate({ to: "/medicines", replace: true });
+    await navigate({ to: "/dashboard", replace: true });
   }
 
   return (
