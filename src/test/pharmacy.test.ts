@@ -7,7 +7,9 @@ import {
   purchaseItemSchema,
   expiryStatus,
   medicineSchema,
+  medicinesSold,
   stockLevel,
+  totalUnits,
 } from "@/lib/pharmacy";
 
 const today = "2026-12-01";
@@ -140,5 +142,25 @@ describe("purchase lines", () => {
   it("rejects a zero quantity and an expiry date that has passed", () => {
     expect(purchaseItemSchema(today).safeParse({ ...line, quantity: "0" }).success).toBe(false);
     expect(purchaseItemSchema(today).safeParse({ ...line, expiry_date: "2026-11-30" }).success).toBe(false);
+  });
+});
+
+describe("medicines sold in a sale", () => {
+  const items = (...names: string[]) => names.map((medicine_name) => ({ medicine_name }));
+  it("shows up to two names and counts the rest", () => {
+    expect(medicinesSold(items("Panadol", "Brufen"))).toEqual({ shown: ["Panadol", "Brufen"], more: 0 });
+    expect(medicinesSold(items("Panadol", "Brufen", "Zyrtec", "Losec"))).toEqual({
+      shown: ["Panadol", "Brufen"],
+      more: 2,
+    });
+  });
+  it("lists a medicine once when it was taken from two batches", () => {
+    expect(medicinesSold(items("Panadol", "Panadol", "Brufen"))).toEqual({
+      shown: ["Panadol", "Brufen"],
+      more: 0,
+    });
+  });
+  it("adds up the quantity of every line", () => {
+    expect(totalUnits([{ quantity: 2 }, { quantity: 3 }])).toBe(5);
   });
 });

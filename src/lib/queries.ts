@@ -143,6 +143,17 @@ export async function fetchSale(id: string): Promise<SaleRow> {
   return unwrap(await supabase.from("sales").select("*, sale_items(*)").eq("id", id).single());
 }
 
+/** One sale with its items; null when no sale has this id. */
+export const saleQuery = (id: string) =>
+  queryOptions({
+    queryKey: ["pharma", "sales", "detail", id],
+    queryFn: async (): Promise<SaleRow | null> => {
+      const result = await supabase.from("sales").select("*, sale_items(*)").eq("id", id).maybeSingle();
+      if (result.error) throw new Error(result.error.message);
+      return result.data;
+    },
+  });
+
 export type Role = "manager" | "pharmacist";
 
 export interface Me {

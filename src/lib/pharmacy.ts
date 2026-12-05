@@ -128,6 +128,20 @@ export function cartTotals(
 }
 
 const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+/** Medicine names for a sale row: each name once, the first `limit` shown, the rest counted. */
+export function medicinesSold(
+  items: readonly { medicine_name: string }[],
+  limit = 2,
+): { shown: string[]; more: number } {
+  const names = [...new Set(items.map((i) => i.medicine_name))];
+  return { shown: names.slice(0, limit), more: Math.max(0, names.length - limit) };
+}
+
+/** Total units in a sale across all its lines. */
+export function totalUnits(items: readonly { quantity: number }[]): number {
+  return items.reduce((sum, i) => sum + i.quantity, 0);
+}
+
 export function formatMoney(value: number): string {
   return money.format(value);
 }

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -120,7 +120,14 @@ function SalesHistoryPage() {
               rows.map((s) => (
                 <TableRow key={s.id}>
                   <TableCell className="font-mono text-xs font-semibold">
-                    <bdi dir="ltr">{s.receipt_number}</bdi>
+                    <Link
+                      to="/sales/$saleId"
+                      params={{ saleId: s.id }}
+                      aria-label={`عرض تفاصيل الإيصال ${s.receipt_number}`}
+                      className="inline-flex min-h-9 items-center whitespace-nowrap text-teal-strong underline-offset-4 hover:underline"
+                    >
+                      <bdi dir="ltr">{s.receipt_number}</bdi>
+                    </Link>
                   </TableCell>
                   <TableCell className="whitespace-nowrap">{formatDateTime(s.created_at)}</TableCell>
                   <TableCell className="whitespace-nowrap"><bdi>{systemText(s.cashier_name) || "—"}</bdi></TableCell>

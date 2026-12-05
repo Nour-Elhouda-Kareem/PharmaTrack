@@ -39,6 +39,7 @@ import {
   EXPIRING_SOON_DAYS,
   expiryAlerts,
   formatMoney,
+  medicinesSold,
   needsRestock,
   startOfTodayISO,
   todayISO,
@@ -219,7 +220,7 @@ function DashboardPage() {
             <TableRow>
               <TableHead>رقم الإيصال</TableHead>
               <TableHead>التاريخ</TableHead>
-              <TableHead className="text-end">عدد الأصناف</TableHead>
+              <TableHead>الأدوية المباعة</TableHead>
               <TableHead className="text-end">الإجمالي</TableHead>
               <TableHead>طريقة الدفع</TableHead>
               <TableHead>الحالة</TableHead>
@@ -229,14 +230,36 @@ function DashboardPage() {
             {recentSales.length === 0 ? (
               <EmptyRow colSpan={6}>لا توجد مبيعات بعد. أتمم عملية بيع لتظهر هنا.</EmptyRow>
             ) : (
-              recentSales.map((s) => (
+              recentSales.map((s) => {
+                const sold = medicinesSold(s.sale_items);
+                return (
                 <TableRow key={s.id}>
                   <TableCell className="font-mono text-xs font-semibold">
-                    <bdi dir="ltr">{s.receipt_number}</bdi>
+                    <Link
+                      to="/sales/$saleId"
+                      params={{ saleId: s.id }}
+                      aria-label={`عرض تفاصيل الإيصال ${s.receipt_number}`}
+                      className="inline-flex min-h-9 items-center whitespace-nowrap text-teal-strong underline-offset-4 hover:underline"
+                    >
+                      <bdi dir="ltr">{s.receipt_number}</bdi>
+                    </Link>
                   </TableCell>
                   <TableCell className="whitespace-nowrap">{formatDateTime(s.created_at)}</TableCell>
-                  <TableCell className="text-end tabular-nums">
-                    {s.sale_items.reduce((sum, i) => sum + i.quantity, 0)}
+                  <TableCell className="min-w-44">
+                    {sold.shown.length === 0 ? (
+                      "—"
+                    ) : (
+                      <span className="flex flex-col gap-0.5">
+                        {sold.shown.map((name) => (
+                          <bdi key={name} dir="auto" className="font-medium">
+                            {name}
+                          </bdi>
+                        ))}
+                        {sold.more > 0 ? (
+                          <span className="text-xs text-muted-foreground">+{sold.more} أخرى</span>
+                        ) : null}
+                      </span>
+                    )}
                   </TableCell>
                   <TableCell className="text-end font-semibold tabular-nums">
                     {formatMoney(s.total)}
@@ -250,7 +273,8 @@ function DashboardPage() {
                     <Pill kind="success">مكتملة</Pill>
                   </TableCell>
                 </TableRow>
-              ))
+                );
+              })
             )}
           </TableBody>
         </Table>
