@@ -34,7 +34,7 @@ export function unitLabel(value: string): string {
 
 export function roleLabel(role: string | null): string {
   if (role === "manager") return "مدير";
-  if (role === "pharmacist") return "صيدلي";
+  if (role === "pharmacist") return "موظف";
   return "بدون صلاحية";
 }
 
@@ -85,6 +85,12 @@ const ERROR_TEXT: Record<string, string> = {
   "A reason is required.": "السبب مطلوب.",
   "Batch not found.": "التشغيلة غير موجودة.",
   "No data returned.": "لم يتم العثور على بيانات.",
+  "Only managers can manage staff.": "إدارة الموظفين متاحة للمدير فقط.",
+  "This email is already registered.": "هذا البريد الإلكتروني مسجّل مسبقًا.",
+  "You cannot deactivate your own account.": "لا يمكنك إيقاف حسابك.",
+  "You cannot change your own role.": "لا يمكنك تغيير صلاحيتك.",
+  "Staff member not found.": "الموظف غير موجود.",
+  "Could not save the staff account.": "تعذّر حفظ حساب الموظف.",
   "User already registered": "هذا البريد الإلكتروني مسجّل مسبقًا.",
   "Failed to fetch": "تعذّر الاتصال. تحقق من الإنترنت وحاول مجددًا.",
 };
@@ -101,6 +107,7 @@ const ERROR_PATTERNS: [RegExp, (m: RegExpMatchArray) => string][] = [
   [/rate limit|security purposes/i, () => "محاولات كثيرة. انتظر قليلًا ثم حاول مجددًا."],
   [/password.*(weak|pwned|leaked|known)/i, () => "كلمة المرور ضعيفة أو معروفة. اختر كلمة أقوى."],
   [/different from the old password/i, () => "اختر كلمة مرور مختلفة عن السابقة."],
+  [/unauthorized/i, () => "انتهت الجلسة. سجّل الدخول مجددًا."],
   [/row-level security|permission denied/i, () => "ليست لديك صلاحية لهذا الإجراء."],
 ];
 

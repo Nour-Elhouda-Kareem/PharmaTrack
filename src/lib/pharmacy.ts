@@ -179,6 +179,54 @@ export const purchaseItemSchema = (today: string) =>
       .refine((date) => date >= today, "تاريخ الانتهاء قد مضى"),
   });
 
+export type StaffRole = "manager" | "pharmacist";
+
+const staffName = z.string().trim().min(1, "الاسم الكامل مطلوب").max(100, "الاسم طويل جدًا");
+const staffEmail = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .email("أدخل بريدًا إلكترونيًا صحيحًا")
+  .max(255, "البريد الإلكتروني طويل جدًا");
+const staffPassword = z
+  .string()
+  .min(8, "استخدم 8 أحرف على الأقل")
+  .max(72, "كلمة المرور طويلة جدًا");
+const staffRole = z.enum(["manager", "pharmacist"], { error: "اختر الصلاحية" });
+const staffId = z.string().uuid();
+
+export const staffCreateSchema = z.object({
+  full_name: staffName,
+  email: staffEmail,
+  password: staffPassword,
+  role: staffRole,
+});
+export const staffUpdateSchema = z.object({
+  id: staffId,
+  full_name: staffName,
+  email: staffEmail,
+  role: staffRole,
+});
+export const staffPasswordSchema = z.object({ id: staffId, password: staffPassword });
+export const staffActiveSchema = z.object({ id: staffId, active: z.boolean() });
+
+/**
+ * A manager can never demote or deactivate their own account, so the pharmacy always keeps at
+ * least one active manager. Returns the reason the change is refused, or null when it is allowed.
+ */
+export function selfChangeBlocked(
+  callerId: string,
+  targetId: string,
+  change: { role?: StaffRole | null; active?: boolean },
+): string | null {
+  if (callerId !== targetId) return null;
+  if (change.active === false) return "You cannot deactivate your own account.";
+  if (change.role !== undefined && change.role !== "manager") {
+    return "You cannot change your own role.";
+  }
+  return null;
+}
+
 /** First validation message per field, for showing under each input. */
 export function fieldErrors(issues: readonly { path: PropertyKey[]; message: string }[]) {
   const errors: Record<string, string> = {};

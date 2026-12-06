@@ -88,7 +88,7 @@ function isActive(pathname: string, to: string) {
 }
 
 function pageTitle(pathname: string) {
-  if (pathname.startsWith("/staff")) return "الموظفون";
+  if (pathname.startsWith("/staff")) return "إدارة الموظفين";
   return modules.find((m) => isActive(pathname, m.to))?.label ?? "PharmaTrack";
 }
 
@@ -112,7 +112,7 @@ function AppLayout() {
   return (
     <SidebarProvider>
       <div className="flex min-h-screen w-full">
-        <AppSidebar />
+        <AppSidebar manager={me.role === "manager"} />
         <div className="flex min-w-0 flex-1 flex-col">
           <TopBar me={me} />
           <main className="flex-1 bg-surface p-4 sm:p-6">
@@ -126,7 +126,7 @@ function AppLayout() {
   );
 }
 
-function AppSidebar() {
+function AppSidebar({ manager }: { manager: boolean }) {
   const { state, setOpenMobile, isMobile } = useSidebar();
   const collapsed = state === "collapsed" && !isMobile;
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -166,6 +166,28 @@ function AppSidebar() {
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
+        {manager ? (
+          <SidebarGroup>
+            <SidebarGroupLabel>الإدارة</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    asChild
+                    tooltip="إدارة الموظفين"
+                    isActive={isActive(pathname, "/staff")}
+                    className="h-10 font-medium min-h-11 data-[active=true]:font-bold data-[active=true]:text-teal md:min-h-0"
+                  >
+                    <Link to="/staff" onClick={() => setOpenMobile(false)}>
+                      <Users />
+                      <span>إدارة الموظفين</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        ) : null}
       </SidebarContent>
     </Sidebar>
   );
@@ -212,7 +234,7 @@ function TopBar({ me }: { me: Me }) {
             <DropdownMenuItem asChild>
               <Link to="/staff">
                 <Users />
-                الموظفون
+                إدارة الموظفين
               </Link>
             </DropdownMenuItem>
           ) : null}

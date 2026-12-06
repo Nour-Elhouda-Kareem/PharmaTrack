@@ -16,16 +16,11 @@ export const Route = createFileRoute("/auth")({
   component: AuthPage,
 });
 
-type Mode = "signin" | "signup" | "forgot";
+type Mode = "signin" | "forgot";
 
 const email = z.string().trim().email("أدخل بريدًا إلكترونيًا صحيحًا").max(255);
 const schemas = {
   signin: z.object({ email, password: z.string().min(1, "أدخل كلمة المرور") }),
-  signup: z.object({
-    name: z.string().trim().min(1, "أدخل اسمك").max(100, "الاسم طويل جدًا"),
-    email,
-    password: z.string().min(8, "استخدم 8 أحرف على الأقل").max(72, "كلمة المرور طويلة جدًا"),
-  }),
   forgot: z.object({ email }),
 };
 
@@ -34,11 +29,6 @@ const copy: Record<Mode, { title: string; subtitle: string; action: string }> = 
     title: "مرحبًا بعودتك",
     subtitle: "سجّل الدخول لإدارة صيدليتك.",
     action: "تسجيل الدخول",
-  },
-  signup: {
-    title: "إنشاء حساب",
-    subtitle: "أول حساب يصبح مدير الصيدلية.",
-    action: "إنشاء الحساب",
   },
   forgot: {
     title: "إعادة تعيين كلمة المرور",
@@ -50,7 +40,7 @@ const copy: Record<Mode, { title: string; subtitle: string; action: string }> = 
 function AuthPage() {
   const navigate = useNavigate();
   const [mode, setMode] = useState<Mode>("signin");
-  const [form, setForm] = useState({ name: "", email: "", password: "" });
+  const [form, setForm] = useState({ email: "", password: "" });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState<string | null>(null);
@@ -84,28 +74,15 @@ function AuthPage() {
         });
         if (error) {
           setErrors({
-            form: /confirm/i.test(error.message)
+            form: /banned/i.test(error.message)
+              ? "تم إيقاف هذا الحساب. تواصل مع مدير الصيدلية."
+              : /confirm/i.test(error.message)
               ? "يرجى تأكيد بريدك الإلكتروني أولًا — ستجد الرابط في صندوق الوارد."
               : "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
           });
           return;
         }
         await navigate({ to: "/dashboard", replace: true });
-      } else if (mode === "signup") {
-        const { data, error } = await supabase.auth.signUp({
-          email: form.email.trim(),
-          password: form.password,
-          options: {
-            emailRedirectTo: window.location.origin,
-            data: { full_name: form.name.trim() },
-          },
-        });
-        if (error) {
-          setErrors({ form: translateError(error.message) });
-          return;
-        }
-        if (data.session) await navigate({ to: "/dashboard", replace: true });
-        else setSent("تحقق من بريدك الإلكتروني وافتح رابط التأكيد لإكمال التسجيل.");
       } else {
         const { error } = await supabase.auth.resetPasswordForEmail(form.email.trim(), {
           redirectTo: `${window.location.origin}/reset-password`,
@@ -145,16 +122,6 @@ function AuthPage() {
             </div>
           ) : (
             <form onSubmit={submit} noValidate className="mt-6 space-y-4">
-              {mode === "signup" ? (
-                <Field label="الاسم الكامل" htmlFor="name" error={errors["name"]}>
-                  <Input
-                    id="name"
-                    autoComplete="name"
-                    value={form.name}
-                    onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  />
-                </Field>
-              ) : null}
               <Field label="البريد الإلكتروني" htmlFor="email" error={errors["email"]}>
                 <Input
                   id="email"
@@ -197,14 +164,17 @@ function AuthPage() {
           )}
 
           <p className="mt-6 border-t pt-5 text-center text-sm text-muted-foreground">
-            {mode === "signin" ? "جديد على PharmaTrack؟" : "لديك حساب بالفعل؟"}{" "}
-            <button
-              type="button"
-              onClick={() => switchMode(mode === "signin" ? "signup" : "signin")}
-              className="font-semibold text-teal-strong hover:underline"
-            >
-              {mode === "signin" ? "إنشاء حساب" : "تسجيل الدخول"}
-            </button>
+            {mode === "signin" ? (
+              "حسابات الموظفين ينشئها مدير الصيدلية."
+            ) : (
+              <button
+                type="button"
+                onClick={() => switchMode("signin")}
+                className="font-semibold text-teal-strong hover:underline"
+              >
+                العودة إلى تسجيل الدخول
+              </button>
+            )}
           </p>
         </div>
       </div>

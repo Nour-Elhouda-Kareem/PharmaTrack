@@ -164,3 +164,17 @@ describe("medicines sold in a sale", () => {
     expect(totalUnits([{ quantity: 2 }, { quantity: 3 }])).toBe(5);
   });
 });
+
+describe("staff self-protection", () => {
+  it("stops a manager from deactivating or demoting their own account", async () => {
+    const { selfChangeBlocked } = await import("@/lib/pharmacy");
+    expect(selfChangeBlocked("a", "a", { active: false })).toBe("You cannot deactivate your own account.");
+    expect(selfChangeBlocked("a", "a", { role: "pharmacist" })).toBe("You cannot change your own role.");
+    expect(selfChangeBlocked("a", "a", { role: "manager" })).toBeNull();
+  });
+  it("lets a manager change another account", async () => {
+    const { selfChangeBlocked } = await import("@/lib/pharmacy");
+    expect(selfChangeBlocked("a", "b", { active: false })).toBeNull();
+    expect(selfChangeBlocked("a", "b", { role: "pharmacist" })).toBeNull();
+  });
+});
