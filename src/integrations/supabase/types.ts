@@ -125,6 +125,7 @@ export type Database = {
           email: string
           full_name: string
           id: string
+          is_active: boolean
         }
         ComputedFields: never
         Insert: {
@@ -132,12 +133,14 @@ export type Database = {
           email?: string
           full_name?: string
           id: string
+          is_active?: boolean
         }
         Update: {
           created_at?: string
           email?: string
           full_name?: string
           id?: string
+          is_active?: boolean
         }
         Relationships: []
       }

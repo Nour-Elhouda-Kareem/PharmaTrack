@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/table";
 import {
   EmptyRow,
+  MedicinesSold,
   PageIntro,
   Panel,
   Pill,
@@ -102,6 +103,7 @@ function SalesHistoryPage() {
           <TableHeader>
             <TableRow>
               <TableHead>الإيصال</TableHead>
+              <TableHead>الأدوية المباعة</TableHead>
               <TableHead>التاريخ</TableHead>
               <TableHead>الموظف</TableHead>
               <TableHead className="text-end">الكمية</TableHead>
@@ -113,7 +115,7 @@ function SalesHistoryPage() {
           </TableHeader>
           <TableBody>
             {rows.length === 0 ? (
-              <EmptyRow colSpan={8}>
+              <EmptyRow colSpan={9}>
                 {sales.length === 0 ? "لا توجد مبيعات بعد. أتمم عملية بيع لتظهر هنا." : "لا توجد مبيعات تطابق بحثك."}
               </EmptyRow>
             ) : (
@@ -128,6 +130,9 @@ function SalesHistoryPage() {
                     >
                       <bdi dir="ltr">{s.receipt_number}</bdi>
                     </Link>
+                  </TableCell>
+                  <TableCell className="min-w-40">
+                    <MedicinesSold items={s.sale_items} />
                   </TableCell>
                   <TableCell className="whitespace-nowrap">{formatDateTime(s.created_at)}</TableCell>
                   <TableCell className="whitespace-nowrap"><bdi>{systemText(s.cashier_name) || "—"}</bdi></TableCell>

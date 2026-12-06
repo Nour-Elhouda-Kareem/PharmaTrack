@@ -8,6 +8,13 @@
       "when": 1796159284414,
       "tag": "0000_pharmatrack_phase1",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796537383571,
+      "tag": "0001_staff_activation",
+      "breakpoints": true
     }
   ]
 }

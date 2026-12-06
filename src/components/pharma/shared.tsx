@@ -15,6 +15,7 @@ import {
   expiryStatus,
   stockLevel,
   type ExpiryStatus,
+  medicinesSold,
 } from "@/lib/pharmacy";
 import logoMark from "@/assets/pharmatrack-mark.png.asset.json";
 
@@ -226,3 +227,21 @@ export const subNavProps = {
   activeProps: { className: subNavActive },
   activeOptions: { exact: true, includeSearch: false },
 } as const;
+
+/** Medicine names in a sale: up to two, then how many more. Names keep their own direction. */
+export function MedicinesSold({ items }: { items: readonly { medicine_name: string }[] }) {
+  const sold = medicinesSold(items);
+  if (sold.shown.length === 0) return <>—</>;
+  return (
+    <span className="flex flex-col gap-0.5">
+      {sold.shown.map((name) => (
+        <bdi key={name} dir="auto" className="font-medium">
+          {name}
+        </bdi>
+      ))}
+      {sold.more > 0 ? (
+        <span className="text-xs text-muted-foreground">+{sold.more} أخرى</span>
+      ) : null}
+    </span>
+  );
+}

@@ -174,7 +174,7 @@ export const meQuery = (userId: string, email: string) =>
     queryKey: ["pharma", "me", userId],
     queryFn: async (): Promise<Me> => {
       const [profile, roles] = await Promise.all([
-        supabase.from("profiles").select("full_name, email").eq("id", userId).maybeSingle(),
+        supabase.from("profiles").select("full_name, email, is_active").eq("id", userId).maybeSingle(),
         supabase.from("user_roles").select("role").eq("user_id", userId),
       ]);
       if (profile.error) throw new Error(profile.error.message);
@@ -183,7 +183,8 @@ export const meQuery = (userId: string, email: string) =>
         id: userId,
         email,
         name: fullName || email.split("@")[0] || "موظف",
-        role: pickRole(unwrap(roles)),
+        // A deactivated account keeps its role on record but has no access.
+        role: profile.data?.is_active === false ? null : pickRole(unwrap(roles)),
       };
     },
   });
@@ -193,13 +194,15 @@ export interface StaffMember {
   name: string;
   email: string;
   role: Role | null;
+  active: boolean;
+  created_at: string;
 }
 
 export const staffQuery = queryOptions({
   queryKey: ["pharma", "staff"],
   queryFn: async (): Promise<StaffMember[]> => {
     const [profiles, roles] = await Promise.all([
-      supabase.from("profiles").select("id, full_name, email").order("created_at"),
+      supabase.from("profiles").select("id, full_name, email, is_active, created_at").order("created_at"),
       supabase.from("user_roles").select("user_id, role"),
     ]);
     const roleRows = unwrap(roles);
@@ -207,6 +210,8 @@ export const staffQuery = queryOptions({
       id: p.id,
       name: p.full_name || p.email,
       email: p.email,
+      active: p.is_active,
+      created_at: p.created_at,
       role: pickRole(roleRows.filter((r) => r.user_id === p.id)),
     }));
   },

@@ -24,6 +24,7 @@ import {
 import {
   EmptyRow,
   ExpiryPill,
+  MedicinesSold,
   PageLoading,
   Panel,
   Pill,
@@ -39,7 +40,6 @@ import {
   EXPIRING_SOON_DAYS,
   expiryAlerts,
   formatMoney,
-  medicinesSold,
   needsRestock,
   startOfTodayISO,
   todayISO,
@@ -219,8 +219,8 @@ function DashboardPage() {
           <TableHeader>
             <TableRow>
               <TableHead>رقم الإيصال</TableHead>
-              <TableHead>التاريخ</TableHead>
               <TableHead>الأدوية المباعة</TableHead>
+              <TableHead>التاريخ</TableHead>
               <TableHead className="text-end">الإجمالي</TableHead>
               <TableHead>طريقة الدفع</TableHead>
               <TableHead>الحالة</TableHead>
@@ -230,9 +230,7 @@ function DashboardPage() {
             {recentSales.length === 0 ? (
               <EmptyRow colSpan={6}>لا توجد مبيعات بعد. أتمم عملية بيع لتظهر هنا.</EmptyRow>
             ) : (
-              recentSales.map((s) => {
-                const sold = medicinesSold(s.sale_items);
-                return (
+              recentSales.map((s) => (
                 <TableRow key={s.id}>
                   <TableCell className="font-mono text-xs font-semibold">
                     <Link
@@ -244,23 +242,10 @@ function DashboardPage() {
                       <bdi dir="ltr">{s.receipt_number}</bdi>
                     </Link>
                   </TableCell>
-                  <TableCell className="whitespace-nowrap">{formatDateTime(s.created_at)}</TableCell>
-                  <TableCell className="min-w-44">
-                    {sold.shown.length === 0 ? (
-                      "—"
-                    ) : (
-                      <span className="flex flex-col gap-0.5">
-                        {sold.shown.map((name) => (
-                          <bdi key={name} dir="auto" className="font-medium">
-                            {name}
-                          </bdi>
-                        ))}
-                        {sold.more > 0 ? (
-                          <span className="text-xs text-muted-foreground">+{sold.more} أخرى</span>
-                        ) : null}
-                      </span>
-                    )}
+                  <TableCell className="min-w-40">
+                    <MedicinesSold items={s.sale_items} />
                   </TableCell>
+                  <TableCell className="whitespace-nowrap">{formatDateTime(s.created_at)}</TableCell>
                   <TableCell className="text-end font-semibold tabular-nums">
                     {formatMoney(s.total)}
                   </TableCell>
@@ -273,8 +258,7 @@ function DashboardPage() {
                     <Pill kind="success">مكتملة</Pill>
                   </TableCell>
                 </TableRow>
-                );
-              })
+              ))
             )}
           </TableBody>
         </Table>
