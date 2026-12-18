@@ -1,24 +1,50 @@
-# Spotlight On A Logo
+# PharmaTrack – Pharmacy Management System
 
-use the attach logo
+PharmaTrack is an AI-assisted pharmacy management system designed to help small and medium-sized pharmacies organize daily operations, manage medicine inventory, track sales, and monitor expiration dates.
 
-This project was built with [Lovable](https://lovable.dev).
+## Project Overview
 
-## Build with Lovable
+The system aims to simplify pharmacy operations through an organized interface and integrated management features.
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/ae9339c3-5018-4c83-bd6e-6ac129c38b2a).
+## Key Features
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+- **Dashboard:** Overview of pharmacy activities and important alerts.
+- **Medicine Management:** Organize and manage medicine information.
+- **Inventory Management:** Monitor stock levels and low-stock alerts.
+- **Sales Management:** Record and track pharmacy sales.
+- **Supplier & Purchase Management:** Organize supplier information and purchase operations.
+- **Expiry Date Tracking:** Monitor medicine expiration dates.
+- **Staff Management:** Manage staff-related information and access.
 
-## Development
+## Technology Stack
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+- React 19
+- TypeScript
+- TanStack Start
+- Tailwind CSS
+- Supabase
+- Vite
 
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
-```
+## Development Approach
+
+This project was developed using an AI-assisted workflow with Lovable AI.
+
+My contribution included:
+
+- Defining the project idea and functional requirements.
+- Planning the main system modules and workflows.
+- Writing and refining prompts to generate application features.
+- Reviewing generated results and requesting improvements.
+- Testing application workflows and identifying issues.
+
+## Project Status
+
+Under development.
+
+## Repository
+
+[View PharmaTrack on GitHub](https://github.com/Nour-Elhouda-Kareem/PharmaTrack)
+
+---
+
+*PharmaTrack is a portfolio project and has not been validated for production use.*
