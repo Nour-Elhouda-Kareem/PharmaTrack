@@ -2,6 +2,12 @@
 
 PharmaTrack is an AI-assisted pharmacy management system designed to help small and medium-sized pharmacies organize daily operations, manage medicine inventory, track sales, and monitor expiration dates.
 
+## Dashboard Preview
+
+![PharmaTrack Dashboard](dashboard.png)
+
+*PharmaTrack – Main Dashboard*
+
 ## Project Overview
 
 The system aims to simplify pharmacy operations through an organized interface and integrated management features.
